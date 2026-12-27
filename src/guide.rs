@@ -907,7 +907,7 @@ impl Section {
                 Section::Cleanup
             }
             K::LoaderCached | K::LauncherContacted => Section::Signs,
-            K::LauncherFile => Section::LauncherFile,
+            K::LauncherFile | K::LauncherOld => Section::LauncherFile,
             K::Coverage => Section::Coverage,
             K::Info => Section::Info,
         }
@@ -948,6 +948,7 @@ pub fn meaning(kind: K, lang: Lang) -> &'static str {
             K::TempFile => "meaning.temp_file",
             K::LauncherRunning => "meaning.launcher_running",
             K::LauncherFile => "meaning.launcher_file",
+            K::LauncherOld => "meaning.launcher_old",
             K::Coverage => "meaning.coverage",
             K::Info => "meaning.info",
         },

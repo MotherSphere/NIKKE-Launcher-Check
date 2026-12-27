@@ -13,7 +13,7 @@
 # An entry missing from a translation shows the English text.
 
 # Command line: nikke-check --help, and errors printed in the terminal.
-cli.usage = NIKKE Launcher Check: busca rastros del ataque de noviembre de 2026 al launcher de NIKKE para PC.\nSolo lectura. Sin acceso a la red.\n\nUso:\n  nikke-check                  Abre la ventana\n  nikke-check RUTA             Abre la ventana y analiza esta carpeta\n  nikke-check --cli            Análisis rápido de este equipo, mostrado\n                               como informe\n  nikke-check --cli --full     Análisis completo: abre todas las carpetas\n                               de todas las unidades locales\n  nikke-check --cli RUTA...    Analiza solo estas carpetas, a fondo, y muestra\n                               un informe\n  nikke-check --cli --redact   Reemplaza en el informe el nombre del equipo,\n                               los nombres de usuario, los ID del agente y la\n                               carpeta personal (con cualquier forma de --cli)\n  nikke-check --cli --december Comprueba en su lugar el problema de diciembre\n                               de 2026 (con cualquier forma de --cli)\n  nikke-check --help           Muestra esta ayuda\n\nIdioma:\n  --lang CÓDIGO  Añádelo a cualquiera de las formas anteriores para elegir el\n                 idioma de la ventana y del informe. Sin esta opción, se usa\n                 el primer idioma preferido del sistema que tenga traducción\n                 y, si no hay ninguno, el inglés.\n                 CÓDIGO: {codes}\n\nCódigos de salida (--cli):\n  0  no se encontraron rastros; con --december: el archivo está bien\n  1  expuesto (solo advertencias)\n  2  infectado (rastros críticos); con --december: no abras el launcher todavía\n  3  no se encontró ninguna instalación de NIKKE ni datos del launcher\n  4  argumentos no válidos, o una carpeta que no se puede leer\n
+cli.usage = NIKKE Launcher Check: busca rastros del ataque de noviembre de 2026 al launcher de NIKKE para PC.\nSolo lectura. Sin acceso a la red.\n\nUso:\n  nikke-check                  Abre la ventana\n  nikke-check RUTA             Abre la ventana y analiza esta carpeta\n  nikke-check --cli            Análisis rápido de este equipo, mostrado\n                               como informe\n  nikke-check --cli --full     Análisis completo: abre todas las carpetas\n                               de todas las unidades locales\n  nikke-check --cli RUTA...    Analiza solo estas carpetas, a fondo, y muestra\n                               un informe\n  nikke-check --cli --redact   Reemplaza en el informe el nombre del equipo,\n                               los nombres de usuario, los ID del agente y la\n                               carpeta personal (con cualquier forma de --cli)\n  nikke-check --cli --december Comprueba en su lugar el problema de diciembre\n                               de 2026 (con cualquier forma de --cli)\n  nikke-check --help           Muestra esta ayuda\n\nIdioma:\n  --lang CÓDIGO  Añádelo a cualquiera de las formas anteriores para elegir el\n                 idioma de la ventana y del informe. Sin esta opción, se usa\n                 el primer idioma preferido del sistema que tenga traducción\n                 y, si no hay ninguno, el inglés.\n                 CÓDIGO: {codes}\n\nCódigos de salida (--cli):\n  0  no se encontraron rastros; con --december: el archivo está bien\n  1  expuesto (solo advertencias); con --december: actualiza el launcher\n  2  infectado (rastros críticos); con --december: no abras el launcher todavía\n  3  no se encontró ninguna instalación de NIKKE ni datos del launcher\n  4  argumentos no válidos, o una carpeta que no se puede leer\n
 cli.unknown_argument = Argumento desconocido: {arg}
 cli.lang_missing = --lang necesita un código de idioma: {codes}
 cli.lang_unknown = Código de idioma desconocido: {code}. Usa uno de estos: {codes}
@@ -32,7 +32,7 @@ incident.november.title = Noviembre de 2026
 incident.november.subject = Malware en el launcher
 incident.december.title = Diciembre de 2026
 incident.december.subject = El dominio nikkelauncher[.]com
-incident.december.about = El 24 de diciembre de 2026, alguien desconocido registró nikkelauncher[.]com, un dominio al que el launcher de PC se conecta al iniciarse. Esta comprobación busca un archivo en cada launcher de NIKKE de este equipo, Launcher\\intl_service\\redirecturl.ini, y te dice si falta o está vacío. También comprueba que tu archivo hosts bloquea el dominio. No busca el malware de noviembre.
+incident.december.about = El 24 de diciembre de 2026, alguien desconocido registró nikkelauncher[.]com, un dominio al que el launcher de PC se conectaba al iniciarse. El 27 de diciembre, NIKKE publicó una actualización del launcher que usa en su lugar su propio dominio, nikke-global.com. Esta comprobación lee un archivo de cada launcher de NIKKE de este equipo, Launcher\\intl_service\\redirecturl.ini. Te dice si el launcher todavía no está actualizado, o si el archivo falta o está vacío. No busca el malware de noviembre.
 # What was scanned ("Scan of: ...", "Scanning ...").
 report.scope.computer = este equipo
 report.scope.quick = este equipo (análisis rápido)
@@ -50,8 +50,10 @@ verdict.not_found.summary = No se encontró ninguna instalación de NIKKE ni dat
 verdict.not_found.summary_december = No se encontró ningún launcher de NIKKE en los lugares que revisó este análisis, así que no se pudo comprobar el archivo.
 verdict.file_problem.title = No abras el launcher todavía
 verdict.file_problem.summary = El archivo redirecturl.ini del launcher falta, está vacío, ha cambiado o no se pudo leer. Sigue primero los pasos de "Qué hacer".
+verdict.launcher_old.title = Actualiza el launcher
+verdict.launcher_old.summary = Al menos un launcher de NIKKE de este equipo todavía usa nikkelauncher[.]com, que no pertenece a NIKKE. Su archivo está bien. La actualización oficial del 27 de diciembre de 2026 reemplaza ese dominio.
 verdict.file_ok.title = El archivo está bien
-verdict.file_ok.summary = El archivo redirecturl.ini está en su sitio en todos los launchers de NIKKE que encontró este análisis.
+verdict.file_ok.summary = Todos los launchers de NIKKE que encontró este análisis están actualizados y su archivo redirecturl.ini está en su sitio.
 
 # Severity badges of the findings, and the tags of the report ("[CRITICAL]").
 severity.critical = CRÍTICO
@@ -72,7 +74,7 @@ group.coverage = Cobertura del análisis
 report.caveat.debug_log = debug.log se pierde cuando se elimina o se reinstala la carpeta de NIKKE. La comprobación de k2f.agent.state en los datos del launcher no depende de él.
 report.caveat.not_proof = No encontrar nada no demuestra que el equipo esté limpio.
 report.caveat.no_logs = Los comandos que ejecutó el agente no dejan registros, así que esta herramienta no puede saber qué hizo el atacante.
-report.caveat.file_versions = Esta comprobación se creó a partir de las versiones 0.0.6.904 y 0.0.6.905 del launcher. No se ha probado en Windows ni con la versión de Google Play Games.
+report.caveat.file_versions = Esta comprobación se creó a partir de las versiones 0.0.6.904, 0.0.6.905 y 0.0.6.935 del launcher. No se ha probado en Windows ni con la versión de Google Play Games.
 
 # Protection: the hosts file, in Details and in the report.
 hosts.blocked = bloqueado
@@ -182,6 +184,7 @@ answer.protected.domain = {domain}: {state} en el archivo hosts.
 answer.protected.ip = El archivo hosts no puede bloquear direcciones IP, y este análisis no puede revisar un firewall. Bloquea 89.127.233.127 y 89.126.250.172 en tu firewall o en tu router.
 # The answers of the December check.
 answer.file.question = ¿Está en su sitio el archivo del launcher?
+answer.file.updated = Según NIKKE, el launcher actualizado usa nikke-global.com en lugar de nikkelauncher[.]com. Si bloqueaste el dominio antiguo en tu archivo hosts, puedes dejar las líneas ahí.
 answer.file.not_november = Esta comprobación no busca malware. Para el ataque de noviembre, elige Noviembre de 2026 en la pantalla de inicio.
 answer.blocked.question = ¿Está bloqueado el dominio en este equipo?
 
@@ -300,6 +303,7 @@ step.block.tee = Ejecuta este comando en una terminal. Añade las líneas a /etc
 step.block.deck = En una Steam Deck, si nunca has creado una contraseña, créala primero con passwd.
 step.block.scan_again = Vuelve a analizar después: Protección, en Detalles, mostrará entonces cada dominio como bloqueado.
 step.block.tested = En una prueba en Linux con Wine, la página de inicio de sesión del launcher seguía abriéndose con normalidad con estas líneas. Para deshacer el bloqueo, bórralas.
+step.block.if_old = Hazlo solo si no puedes actualizar el launcher ahora. Un launcher actualizado no usa este dominio.
 step.block.ips = El archivo hosts no puede bloquear direcciones IP. Bloquea 89.127.233.127 y 89.126.250.172 en tu firewall o en tu router.
 step.block.firewall = Para añadir una regla al firewall de Windows, haz clic con el botón derecho en el botón Inicio, elige Terminal (Administrador) o Windows PowerShell (Administrador) y ejecuta:
 step.block.macos = En macOS, bloquéalas en la configuración de tu router.
@@ -317,11 +321,13 @@ step.wait.reinstall = El agente podía ejecutar cualquier comando, así que rein
 step.keep_closed.title = Deja el launcher cerrado
 step.keep_closed.text = No abras el launcher antes de terminar los pasos siguientes. Si está abierto, ciérralo. Asegúrate de que nikke_launcher.exe y tbs_browser.exe ya no se están ejecutando.
 step.by_hand.title = Comprueba el archivo a mano
-step.by_hand.text = Este programa no pudo leer el archivo. Ábrelo con un editor de texto como el Bloc de notas. Si ves una línea con www.nikkelauncher.com, el archivo está bien: ciérralo sin cambiar nada. Si falta o está vacío, reinstala el launcher desde el sitio oficial.
+step.by_hand.text = Este programa no pudo leer el archivo. Ábrelo con un editor de texto como el Bloc de notas y ciérralo sin cambiar nada. Si ves una línea con nikke-global.com, el archivo está bien. Si en su lugar ves www.nikkelauncher.com, el archivo también está bien, pero el launcher necesita la actualización: ábrelo y deja que se actualice. Si el archivo falta o está vacío, reinstala el launcher desde el sitio oficial.
 step.reinstall.title = Reinstala el launcher
 step.reinstall.text = Descarga el instalador solo del sitio oficial de NIKKE. No edites el archivo y no aceptes una copia de nadie.
 step.check_again.title = Vuelve a analizar antes de abrir el launcher
 step.check_again.text = No hemos probado en Windows si una reinstalación devuelve el archivo a su sitio. Abre el launcher solo cuando un nuevo análisis diga que el archivo está bien.
+step.update.title = Actualiza el launcher
+step.update.text = Cierra el launcher si está abierto; después ábrelo y deja que instale la actualización. Ciérralo y vuelve a analizar: el resultado debería ser entonces "El archivo está bien".
 step.blank.title = Si el launcher se abre con una ventana en blanco
 step.blank.text = Ciérralo enseguida. No esperes, no hagas clic, no escribas nada, y vuelve a analizar antes de abrirlo. Una ventana en blanco puede tener otras causas y no significa que este equipo esté infectado.
 
@@ -349,6 +355,7 @@ meaning.dll_loaded = Estos programas ejecutan ahora la DLL del malware. Windows 
 meaning.temp_file = El agente escribió estos archivos mientras recopilaba credenciales del navegador o capturas de pantalla.
 meaning.launcher_running = Mientras el launcher se ejecuta, el atacante puede enviarle comandos.
 meaning.launcher_file = Sin este archivo, el launcher pierde una protección importante.
+meaning.launcher_old = Este launcher todavía se conecta a un dominio que no pertenece a NIKKE.
 meaning.coverage = Una parte de este análisis no se pudo hacer. El texto de arriba indica qué hacer.
 meaning.info = Solo contexto. No cambia el veredicto.
 
@@ -473,7 +480,9 @@ finding.launcher_running_clean.title = El launcher de NIKKE se está ejecutando
 finding.launcher_running_clean.detail = El launcher se está ejecutando ahora, y nada en este análisis muestra el agente. Se indica solo como información.
 # The launcher file of the December check.
 finding.file_fine.title = redirecturl.ini está bien
-finding.file_fine.detail = El archivo está ahí y tiene la línea con www.nikkelauncher.com. No lo cambies.
+finding.file_fine.detail = El archivo está ahí y contiene nikke-global.com, el dominio de NIKKE. No lo cambies.
+finding.file_old.title = redirecturl.ini está bien, pero el launcher no está actualizado
+finding.file_old.detail = El archivo todavía contiene nikkelauncher[.]com. La actualización oficial del 27 de diciembre de 2026 reemplaza ese dominio.
 finding.file_missing.title = Falta redirecturl.ini
 finding.file_empty.title = redirecturl.ini está vacío
 finding.file_changed.title = redirecturl.ini no tiene la línea esperada
@@ -578,6 +587,7 @@ ui.happened.payload_build = Versión de la carga útil
 ui.happened.agent_runs = Ejecuciones del agente en los registros
 ui.todo.hint = Haz los pasos de uno en uno, en orden. Los botones te abren la carpeta o la herramienta adecuada, pero los archivos los eliminas tú. Este programa nunca elimina nada.
 ui.todo.note = Estos pasos salen de lo que encontró este análisis, en el orden en que debes hacerlos. Las marcas de "Hecho" no se guardan.
+ui.todo.nothing = No tienes que hacer nada.
 # Shown when the window is closed before the What to do tab was opened, on an Infected or Exposed result.
 ui.close.title = Todavía no has visto los pasos
 ui.close.text = Los pasos de "Qué hacer" te indican qué limpiar y qué contraseñas cambiar.

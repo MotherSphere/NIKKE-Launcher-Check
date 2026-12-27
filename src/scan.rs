@@ -138,6 +138,8 @@ pub enum FindingKind {
     LauncherRunning,
     /// The launcher file of the December check, good or bad.
     LauncherFile,
+    /// A good launcher file from before the update of December 27, 2026.
+    LauncherOld,
     /// A place the scan could not check.
     Coverage,
     /// Context that does not change the verdict.
@@ -240,7 +242,9 @@ pub enum Verdict {
     NotFound,
     /// December: a launcher file is missing, empty, changed or unreadable.
     FileProblem,
-    /// December: the file is fine in every launcher found.
+    /// December: a launcher is not updated and still uses the old domain.
+    LauncherOld,
+    /// December: every launcher found is updated and its file is fine.
     FileOk,
 }
 
@@ -248,7 +252,7 @@ impl Verdict {
     pub fn exit_code(self) -> u8 {
         match self {
             Verdict::NoTraces | Verdict::FileOk => 0,
-            Verdict::Exposed => 1,
+            Verdict::Exposed | Verdict::LauncherOld => 1,
             Verdict::Infected | Verdict::FileProblem => 2,
             Verdict::NotFound => 3,
         }
