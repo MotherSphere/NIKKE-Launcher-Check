@@ -13,7 +13,7 @@
 # Mục nào thiếu trong bản dịch sẽ hiển thị văn bản tiếng Anh.
 
 # Dòng lệnh: nikke-check --help, và các lỗi in ra trong terminal.
-cli.usage = NIKKE Launcher Check: tìm dấu vết của vụ xâm phạm launcher NIKKE trên PC vào tháng 11/2026.\nChỉ đọc. Không truy cập mạng.\n\nCách dùng:\n  nikke-check                  Mở cửa sổ\n  nikke-check PATH             Mở cửa sổ và quét thư mục này\n  nikke-check --cli            Quét nhanh máy tính này, in kết quả dưới dạng báo cáo\n  nikke-check --cli --full     Quét toàn bộ: mở mọi thư mục trên mọi ổ đĩa cục bộ\n  nikke-check --cli PATH...    Chỉ quét các thư mục này (quét toàn bộ) và in báo cáo\n  nikke-check --cli --redact   Thay tên máy tính, tên người dùng, ID agent\n                               và thư mục home trong báo cáo (với mọi dạng --cli)\n  nikke-check --cli --december Kiểm tra vấn đề của tháng 12/2026 thay vì tháng 11\n                               (với mọi dạng --cli)\n  nikke-check --help           Hiện phần trợ giúp này\n\nNgôn ngữ:\n  --lang CODE    Thêm vào bất kỳ dạng nào ở trên để chọn ngôn ngữ cho cửa sổ và\n                 báo cáo. Không có tùy chọn này, chương trình dùng ngôn ngữ\n                 của hệ điều hành.\n                 CODE: {codes}\n\nMã thoát (--cli):\n  0  không tìm thấy dấu vết; với --december: tệp bình thường\n  1  bị phơi nhiễm (chỉ có cảnh báo)\n  2  đã nhiễm (có dấu vết nghiêm trọng); với --december: khoan mở launcher\n  3  không tìm thấy bản cài đặt NIKKE hay dữ liệu launcher\n  4  đối số không hợp lệ, hoặc có thư mục không đọc được\n
+cli.usage = NIKKE Launcher Check: tìm dấu vết của vụ xâm phạm launcher NIKKE trên PC vào tháng 11/2026.\nChỉ đọc. Không truy cập mạng.\n\nCách dùng:\n  nikke-check                  Mở cửa sổ\n  nikke-check PATH             Mở cửa sổ và quét thư mục này\n  nikke-check --cli            Quét nhanh máy tính này, in kết quả dưới dạng báo cáo\n  nikke-check --cli --full     Quét toàn bộ: mở mọi thư mục trên mọi ổ đĩa cục bộ\n  nikke-check --cli PATH...    Chỉ quét các thư mục này (quét toàn bộ) và in báo cáo\n  nikke-check --cli --redact   Thay tên máy tính, tên người dùng, ID agent\n                               và thư mục home trong báo cáo (với mọi dạng --cli)\n  nikke-check --cli --december Kiểm tra vấn đề của tháng 12/2026 thay vì tháng 11\n                               (với mọi dạng --cli)\n  nikke-check --help           Hiện phần trợ giúp này\n\nNgôn ngữ:\n  --lang CODE    Thêm vào bất kỳ dạng nào ở trên để chọn ngôn ngữ cho cửa sổ và\n                 báo cáo. Không có tùy chọn này, chương trình dùng ngôn ngữ\n                 của hệ điều hành.\n                 CODE: {codes}\n\nMã thoát (--cli):\n  0  không tìm thấy dấu vết; với --december: tệp bình thường\n  1  bị phơi nhiễm (chỉ có cảnh báo); với --december: hãy cập nhật launcher\n  2  đã nhiễm (có dấu vết nghiêm trọng); với --december: khoan mở launcher\n  3  không tìm thấy bản cài đặt NIKKE hay dữ liệu launcher\n  4  đối số không hợp lệ, hoặc có thư mục không đọc được\n
 cli.unknown_argument = Đối số không xác định: {arg}
 cli.lang_missing = --lang cần một mã ngôn ngữ: {codes}
 cli.lang_unknown = Mã ngôn ngữ không xác định: {code}. Hãy dùng một trong các mã sau: {codes}
@@ -32,7 +32,7 @@ incident.november.title = Tháng 11/2026
 incident.november.subject = Phần mềm độc hại trong launcher
 incident.december.title = Tháng 12/2026
 incident.december.subject = Tên miền nikkelauncher[.]com
-incident.december.about = Ngày 24/12/2026, một người không rõ danh tính đã đăng ký nikkelauncher[.]com, tên miền mà launcher trên PC kết nối tới khi khởi động. Lượt kiểm tra này tìm một tệp trong mỗi launcher NIKKE trên máy tính này, Launcher\\intl_service\\redirecturl.ini, và cho bạn biết nếu tệp bị thiếu hoặc trống. Nó cũng kiểm tra xem tệp hosts của bạn có chặn tên miền này không. Nó không tìm phần mềm độc hại của tháng 11.
+incident.december.about = Ngày 24/12/2026, một người không rõ danh tính đã đăng ký nikkelauncher[.]com, tên miền mà launcher trên PC từng kết nối tới khi khởi động. Ngày 27/12, NIKKE phát hành bản cập nhật launcher dùng tên miền của chính họ, nikke-global.com, để thay thế. Lượt kiểm tra này đọc một tệp của mỗi launcher NIKKE trên máy tính này, Launcher\\intl_service\\redirecturl.ini. Nó cho bạn biết nếu launcher chưa được cập nhật, hoặc nếu tệp bị thiếu hoặc trống. Nó không tìm phần mềm độc hại của tháng 11.
 # Phạm vi đã quét ("Phạm vi quét: ...", "Đang quét ...").
 report.scope.computer = máy tính này
 report.scope.quick = máy tính này (quét nhanh)
@@ -50,8 +50,10 @@ verdict.not_found.summary = Không tìm thấy bản cài đặt NIKKE hay dữ 
 verdict.not_found.summary_december = Không tìm thấy launcher NIKKE nào ở những nơi lượt quét này đã kiểm tra, nên không kiểm tra được tệp.
 verdict.file_problem.title = Khoan mở launcher
 verdict.file_problem.summary = Tệp redirecturl.ini của launcher bị thiếu, trống, đã bị thay đổi hoặc không đọc được. Trước hết hãy làm theo các bước trong "Cần làm gì".
+verdict.launcher_old.title = Hãy cập nhật launcher
+verdict.launcher_old.summary = Có ít nhất một launcher NIKKE trên máy tính này vẫn dùng nikkelauncher[.]com, tên miền không thuộc về NIKKE. Tệp của launcher bình thường. Bản cập nhật chính thức ngày 27/12/2026 sẽ thay tên miền đó.
 verdict.file_ok.title = Tệp bình thường
-verdict.file_ok.summary = Mọi launcher NIKKE mà lượt quét này tìm thấy đều có tệp redirecturl.ini bình thường.
+verdict.file_ok.summary = Mọi launcher NIKKE mà lượt quét này tìm thấy đều đã được cập nhật và có tệp redirecturl.ini bình thường.
 
 # Nhãn mức độ của các phát hiện, và thẻ trong báo cáo ("[NGHIÊM TRỌNG]").
 severity.critical = NGHIÊM TRỌNG
@@ -72,7 +74,7 @@ group.coverage = Phạm vi quét
 report.caveat.debug_log = debug.log sẽ mất khi thư mục NIKKE bị xóa hoặc cài lại. Mục kiểm tra k2f.agent.state trong dữ liệu launcher không phụ thuộc vào tệp này.
 report.caveat.not_proof = Việc không tìm thấy gì không chứng minh được rằng máy tính sạch.
 report.caveat.no_logs = Các lệnh mà agent đã chạy không để lại nhật ký, nên công cụ này không thể biết kẻ tấn công đã làm gì.
-report.caveat.file_versions = Lượt kiểm tra này được làm dựa trên launcher phiên bản 0.0.6.904 và 0.0.6.905. Nó chưa được thử trên Windows và với phiên bản Google Play Games.
+report.caveat.file_versions = Lượt kiểm tra này được làm dựa trên launcher phiên bản 0.0.6.904, 0.0.6.905 và 0.0.6.935. Nó chưa được thử trên Windows và với phiên bản Google Play Games.
 
 # Bảo vệ: tệp hosts, trong Chi tiết và trong báo cáo.
 hosts.blocked = đã chặn
@@ -182,6 +184,7 @@ answer.protected.domain = {domain}: {state} trong tệp hosts.
 answer.protected.ip = Tệp hosts không chặn được địa chỉ IP, và lượt quét này không kiểm tra được tường lửa. Hãy chặn 89.127.233.127 và 89.126.250.172 trong tường lửa hoặc router của bạn.
 # The answers of the December check.
 answer.file.question = Tệp redirecturl.ini của launcher có bình thường không?
+answer.file.updated = Theo NIKKE, launcher đã cập nhật dùng nikke-global.com thay cho nikkelauncher[.]com. Nếu bạn đã chặn tên miền cũ trong tệp hosts, bạn có thể giữ nguyên các dòng đó.
 answer.file.not_november = Lượt kiểm tra này không tìm phần mềm độc hại. Với vụ tấn công tháng 11, hãy chọn Tháng 11/2026 ở màn hình bắt đầu.
 answer.blocked.question = Tên miền có đang bị chặn trên máy tính này không?
 
@@ -300,6 +303,7 @@ step.block.tee = Chạy lệnh này trong terminal. Lệnh sẽ thêm các dòng
 step.block.deck = Trên Steam Deck, nếu bạn chưa từng đặt mật khẩu, hãy đặt mật khẩu bằng passwd trước.
 step.block.scan_again = Sau đó hãy quét lại: phần Bảo vệ, trong Chi tiết, sẽ hiển thị từng tên miền là đã chặn.
 step.block.tested = Khi thử trên Linux với Wine, trang đăng nhập của launcher vẫn mở bình thường khi có các dòng này. Để bỏ chặn, hãy xóa chúng.
+step.block.if_old = Chỉ làm bước này nếu bạn chưa thể cập nhật launcher ngay. Launcher đã cập nhật không dùng tên miền này.
 step.block.ips = Tệp hosts không chặn được địa chỉ IP. Hãy chặn 89.127.233.127 và 89.126.250.172 trong tường lửa hoặc router của bạn.
 step.block.firewall = Để thêm quy tắc tường lửa Windows, hãy bấm chuột phải vào nút Bắt đầu, chọn Terminal (Quản trị viên) hoặc Windows PowerShell (Quản trị viên), rồi chạy:
 step.block.macos = Trên macOS, hãy chặn chúng trong phần cài đặt của router.
@@ -317,11 +321,13 @@ step.wait.reinstall = Agent có thể chạy bất kỳ lệnh nào, nên cài l
 step.keep_closed.title = Cứ để launcher đóng
 step.keep_closed.text = Đừng mở launcher trước khi làm xong các bước bên dưới. Nếu nó đang mở, hãy đóng lại. Hãy chắc chắn rằng nikke_launcher.exe và tbs_browser.exe không còn chạy.
 step.by_hand.title = Tự kiểm tra tệp
-step.by_hand.text = Chương trình này không đọc được tệp. Hãy mở tệp bằng một trình soạn thảo văn bản như Notepad. Nếu bạn thấy một dòng có www.nikkelauncher.com thì tệp bình thường: đóng lại, không thay đổi gì. Nếu tệp bị thiếu hoặc trống, hãy cài lại launcher từ trang web chính thức.
+step.by_hand.text = Chương trình này không đọc được tệp. Hãy mở tệp bằng một trình soạn thảo văn bản như Notepad rồi đóng lại, không thay đổi gì. Nếu bạn thấy một dòng có nikke-global.com thì tệp bình thường. Nếu thay vào đó bạn thấy www.nikkelauncher.com thì tệp cũng bình thường, nhưng launcher cần được cập nhật: hãy mở launcher và để nó cập nhật. Nếu tệp bị thiếu hoặc trống, hãy cài lại launcher từ trang web chính thức.
 step.reinstall.title = Cài lại launcher
 step.reinstall.text = Chỉ tải trình cài đặt từ trang web chính thức của NIKKE. Đừng chỉnh sửa tệp, và đừng nhận bản sao của tệp từ bất kỳ ai.
 step.check_again.title = Quét lại trước khi mở launcher
 step.check_again.text = Chúng tôi chưa thử trên Windows xem việc cài lại có khôi phục tệp này không. Chỉ mở launcher khi lượt quét mới cho biết tệp bình thường.
+step.update.title = Cập nhật launcher
+step.update.text = Đóng launcher nếu nó đang chạy, rồi mở lại và để nó cài bản cập nhật. Đóng launcher và quét lại: kết quả lúc đó sẽ là "Tệp bình thường".
 step.blank.title = Nếu launcher mở ra một cửa sổ trống
 step.blank.text = Hãy đóng nó ngay. Đừng chờ, đừng bấm, đừng gõ gì cả, và quét lại trước khi mở. Cửa sổ trống có thể do nguyên nhân khác và không có nghĩa là máy tính này bị nhiễm phần mềm độc hại.
 
@@ -349,6 +355,7 @@ meaning.dll_loaded = Các chương trình này hiện đang chạy DLL của ph�
 meaning.temp_file = Agent đã ghi các tệp này trong lúc thu thập thông tin đăng nhập trình duyệt hoặc chụp màn hình.
 meaning.launcher_running = Trong khi launcher chạy, kẻ tấn công có thể gửi lệnh tới nó.
 meaning.launcher_file = Không có tệp này, launcher mất đi một lớp bảo vệ quan trọng.
+meaning.launcher_old = Launcher này vẫn kết nối tới một tên miền không thuộc về NIKKE.
 meaning.coverage = Không thực hiện được một phần của lượt quét này. Phần văn bản ở trên cho biết cần làm gì.
 meaning.info = Chỉ để tham khảo. Không làm thay đổi kết luận.
 
@@ -473,7 +480,9 @@ finding.launcher_running_clean.title = Launcher NIKKE đang chạy
 finding.launcher_running_clean.detail = Launcher hiện đang chạy, và không có gì trong lượt quét này cho thấy agent. Mục này chỉ được liệt kê để tham khảo.
 # The launcher file of the December check.
 finding.file_fine.title = redirecturl.ini bình thường
-finding.file_fine.detail = Tệp có ở đó và có dòng chứa www.nikkelauncher.com. Đừng thay đổi tệp.
+finding.file_fine.detail = Tệp có ở đó và ghi nikke-global.com, tên miền của chính NIKKE. Đừng thay đổi tệp.
+finding.file_old.title = redirecturl.ini bình thường, nhưng launcher chưa được cập nhật
+finding.file_old.detail = Tệp vẫn ghi nikkelauncher[.]com. Bản cập nhật chính thức ngày 27/12/2026 sẽ thay tên miền đó.
 finding.file_missing.title = Thiếu redirecturl.ini
 finding.file_empty.title = redirecturl.ini trống
 finding.file_changed.title = redirecturl.ini không có dòng cần có
@@ -578,6 +587,7 @@ ui.happened.payload_build = Bản dựng payload
 ui.happened.agent_runs = Các lần agent chạy trong nhật ký
 ui.todo.hint = Hãy làm từng bước một, theo thứ tự. Các nút sẽ mở đúng thư mục hoặc công cụ cho bạn, nhưng bạn tự xóa tệp. Chương trình này không bao giờ xóa gì.
 ui.todo.note = Các bước này dựa trên những gì lượt quét tìm thấy, theo thứ tự cần làm. Các dấu "Đã xong" không được lưu lại.
+ui.todo.nothing = Không cần làm gì.
 # Hiển thị khi cửa sổ bị đóng trước khi mở tab Cần làm gì, với kết quả Đã nhiễm hoặc Bị phơi nhiễm.
 ui.close.title = Bạn chưa xem các bước
 ui.close.text = Các bước trong "Cần làm gì" cho bạn biết cần dọn dẹp những gì và cần đổi những mật khẩu nào.

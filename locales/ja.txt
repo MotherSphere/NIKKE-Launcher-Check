@@ -13,7 +13,7 @@
 # An entry missing from a translation shows the English text.
 
 # Command line: nikke-check --help, and errors printed in the terminal.
-cli.usage = NIKKE Launcher Check: 2026 年 11 月の NIKKE PC ランチャー侵害の痕跡を調べます。\n読み取り専用です。ネットワークにはアクセスしません。\n\n使い方:\n  nikke-check                  ウィンドウを開きます\n  nikke-check PATH             ウィンドウを開き、このフォルダーをスキャンします\n  nikke-check --cli            このコンピューターをクイック スキャンし、\n                               レポートを出力します\n  nikke-check --cli --full     フル スキャン: すべてのローカル ドライブの\n                               すべてのフォルダーを開きます\n  nikke-check --cli PATH...    指定したフォルダーだけを全階層までスキャンし、\n                               レポートを出力します\n  nikke-check --cli --redact   レポート内のコンピューター名、ユーザー名、\n                               エージェント ID、ホーム フォルダーを置き換えます\n                               (--cli のどの形式でも使えます)\n  nikke-check --cli --december 代わりに 2026 年 12 月の問題を調べます\n                               (--cli のどの形式でも使えます)\n  nikke-check --help           このヘルプを表示します\n\n言語:\n  --lang CODE    上のどの形式にも追加でき、ウィンドウとレポートの言語を\n                 設定します。指定しない場合は、システムの言語が自動的に使われます。\n                 CODE: {codes}\n\n終了コード (--cli):\n  0  痕跡は見つかりませんでした。--december の場合: ファイルは正常です\n  1  危険にさらされました (警告のみ)\n  2  感染しています (重大な痕跡)。--december の場合: まだランチャーを開かないでください\n  3  NIKKE のインストールもランチャー データも見つかりませんでした\n  4  引数が無効か、読み取れないフォルダーがあります\n
+cli.usage = NIKKE Launcher Check: 2026 年 11 月の NIKKE PC ランチャー侵害の痕跡を調べます。\n読み取り専用です。ネットワークにはアクセスしません。\n\n使い方:\n  nikke-check                  ウィンドウを開きます\n  nikke-check PATH             ウィンドウを開き、このフォルダーをスキャンします\n  nikke-check --cli            このコンピューターをクイック スキャンし、\n                               レポートを出力します\n  nikke-check --cli --full     フル スキャン: すべてのローカル ドライブの\n                               すべてのフォルダーを開きます\n  nikke-check --cli PATH...    指定したフォルダーだけを全階層までスキャンし、\n                               レポートを出力します\n  nikke-check --cli --redact   レポート内のコンピューター名、ユーザー名、\n                               エージェント ID、ホーム フォルダーを置き換えます\n                               (--cli のどの形式でも使えます)\n  nikke-check --cli --december 代わりに 2026 年 12 月の問題を調べます\n                               (--cli のどの形式でも使えます)\n  nikke-check --help           このヘルプを表示します\n\n言語:\n  --lang CODE    上のどの形式にも追加でき、ウィンドウとレポートの言語を\n                 設定します。指定しない場合は、システムの言語が自動的に使われます。\n                 CODE: {codes}\n\n終了コード (--cli):\n  0  痕跡は見つかりませんでした。--december の場合: ファイルは正常です\n  1  危険にさらされました (警告のみ)。--december の場合: ランチャーを更新してください\n  2  感染しています (重大な痕跡)。--december の場合: まだランチャーを開かないでください\n  3  NIKKE のインストールもランチャー データも見つかりませんでした\n  4  引数が無効か、読み取れないフォルダーがあります\n
 cli.unknown_argument = 不明な引数です: {arg}
 cli.lang_missing = --lang には言語コードが必要です: {codes}
 cli.lang_unknown = 不明な言語コードです: {code}。次のいずれかを使ってください: {codes}
@@ -32,7 +32,7 @@ incident.november.title = 2026 年 11 月
 incident.november.subject = ランチャーに入り込んだマルウェア
 incident.december.title = 2026 年 12 月
 incident.december.subject = nikkelauncher[.]com ドメイン
-incident.december.about = 2026 年 12 月 24 日、PC 版ランチャーが起動時に接続するドメイン nikkelauncher[.]com が、何者かによって登録されました。このチェックは、このコンピューターにある各 NIKKE ランチャーで 1 つのファイル Launcher\\intl_service\\redirecturl.ini を調べ、ファイルがない場合や空の場合にお知らせします。hosts ファイルがこのドメインをブロックしているかも確認します。11 月のマルウェアは調べません。
+incident.december.about = 2026 年 12 月 24 日、PC 版ランチャーが起動時に接続していたドメイン nikkelauncher[.]com が、何者かによって登録されました。12 月 27 日、NIKKE は代わりに自社のドメイン nikke-global.com を使うランチャーの更新を公開しました。このチェックは、このコンピューターにある各 NIKKE ランチャーのファイル Launcher\\intl_service\\redirecturl.ini を読み取り、ランチャーがまだ更新されていない場合や、ファイルがない場合、空の場合にお知らせします。11 月のマルウェアは調べません。
 # What was scanned ("Scan of: ...", "Scanning ...").
 report.scope.computer = このコンピューター
 report.scope.quick = このコンピューター (クイック スキャン)
@@ -50,8 +50,10 @@ verdict.not_found.summary = このスキャンで調べた場所に、NIKKE の�
 verdict.not_found.summary_december = このスキャンが調べた場所には NIKKE ランチャーが見つからなかったため、ファイルを確認できませんでした。
 verdict.file_problem.title = まだランチャーを開かないでください
 verdict.file_problem.summary = ランチャーのファイル redirecturl.ini がない、空である、変更されている、または読み取れない状態です。先に「対処方法」の手順を行ってください。
+verdict.launcher_old.title = ランチャーを更新してください
+verdict.launcher_old.summary = このコンピューターの NIKKE ランチャーのうち少なくとも 1 つが、NIKKE のものではないドメイン nikkelauncher[.]com をまだ使っています。ランチャーのファイルに問題はありません。2026 年 12 月 27 日の公式の更新で、このドメインは置き換えられます。
 verdict.file_ok.title = ファイルは正常です
-verdict.file_ok.summary = このスキャンで見つかったすべての NIKKE ランチャーで、redirecturl.ini は正常です。
+verdict.file_ok.summary = このスキャンで見つかったすべての NIKKE ランチャーは更新済みで、redirecturl.ini も正常です。
 
 # Severity badges of the findings, and the tags of the report ("[CRITICAL]").
 severity.critical = 重大
@@ -72,7 +74,7 @@ group.coverage = スキャンの範囲
 report.caveat.debug_log = debug.log は、NIKKE フォルダーを削除または再インストールすると失われます。ランチャー データにある k2f.agent.state のチェックは、debug.log に依存しません。
 report.caveat.not_proof = 何も見つからなくても、このコンピューターが感染していないことの証明にはなりません。
 report.caveat.no_logs = エージェントが実行したコマンドはログに残らないため、攻撃者が何をしたかはこのツールではわかりません。
-report.caveat.file_versions = このチェックは、ランチャーのバージョン 0.0.6.904 と 0.0.6.905 をもとに作りました。Windows と Google Play Games 版では試していません。
+report.caveat.file_versions = このチェックは、ランチャーのバージョン 0.0.6.904、0.0.6.905、0.0.6.935 をもとに作りました。Windows と Google Play Games 版では試していません。
 
 # Protection: the hosts file, in Details and in the report.
 hosts.blocked = ブロック済み
@@ -182,6 +184,7 @@ answer.protected.domain = {domain}: {state} (hosts ファイル)。
 answer.protected.ip = hosts ファイルでは IP アドレスをブロックできず、このスキャンではファイアウォールを確認できません。89.127.233.127 と 89.126.250.172 をファイアウォールまたはルーターでブロックしてください。
 # The answers of the December check.
 answer.file.question = ランチャーの redirecturl.ini は正常ですか?
+answer.file.updated = NIKKE によると、更新済みのランチャーは nikkelauncher[.]com の代わりに nikke-global.com を使います。hosts ファイルで古いドメインをブロックした場合、その行は残しておいてもかまいません。
 answer.file.not_november = このチェックはマルウェアを調べません。11 月の攻撃については、開始画面で「2026 年 11 月」を選んでください。
 answer.blocked.question = このコンピューターでドメインはブロックされていますか?
 
@@ -300,6 +303,7 @@ step.block.tee = ターミナルで次のコマンドを実行します。/etc/h
 step.block.deck = Steam Deck でパスワードを一度も設定したことがない場合は、先に passwd で設定してください。
 step.block.scan_again = その後、もう一度スキャンしてください。「詳細」の「保護」に、各ドメインがブロック済みと表示されます。
 step.block.tested = Linux と Wine でのテストでは、この行を追加してもランチャーのログイン ページは普通に開きました。ブロックを解除するには、追加した行を削除してください。
+step.block.if_old = 今すぐランチャーを更新できない場合にだけ行ってください。更新済みのランチャーはこのドメインを使いません。
 step.block.ips = hosts ファイルでは IP アドレスをブロックできません。89.127.233.127 と 89.126.250.172 をファイアウォールまたはルーターでブロックしてください。
 step.block.firewall = Windows ファイアウォールの規則を追加するには、スタート ボタンを右クリックし、「ターミナル (管理者)」または「Windows PowerShell (管理者)」を選んで、次のコマンドを実行します:
 step.block.macos = macOS では、ルーターの設定でブロックしてください。
@@ -317,11 +321,13 @@ step.wait.reinstall = エージェントは任意のコマンドを実行でき�
 step.keep_closed.title = ランチャーを閉じたままにする
 step.keep_closed.text = 下の手順が終わるまで、ランチャーを開かないでください。今開いている場合は閉じてください。nikke_launcher.exe と tbs_browser.exe が動いていないことを確認してください。
 step.by_hand.title = ファイルを自分で確認する
-step.by_hand.text = このプログラムはファイルを読み取れませんでした。メモ帳などのテキスト エディターで開いてください。www.nikkelauncher.com を含む行があれば、ファイルは正常です。何も変更せずに閉じてください。ファイルがない場合や空の場合は、公式サイトからランチャーを再インストールしてください。
+step.by_hand.text = このプログラムはファイルを読み取れませんでした。メモ帳などのテキスト エディターで開き、何も変更せずに閉じてください。nikke-global.com を含む行があれば、ファイルは正常です。代わりに www.nikkelauncher.com がある場合もファイルは正常ですが、ランチャーの更新が必要です。ランチャーを開いて更新してください。ファイルがない場合や空の場合は、公式サイトからランチャーを再インストールしてください。
 step.reinstall.title = ランチャーを再インストールする
 step.reinstall.text = インストーラーは NIKKE の公式サイトからのみダウンロードしてください。ファイルを編集しないでください。また、誰からもコピーを受け取らないでください。
 step.check_again.title = ランチャーを開く前にもう一度スキャンする
 step.check_again.text = 再インストールでファイルが元に戻るかどうかは、Windows ではテストしていません。新しいスキャンでファイルが正常と表示されてから、ランチャーを開いてください。
+step.update.title = ランチャーを更新する
+step.update.text = ランチャーが動いている場合は、先に閉じてください。次にランチャーを開き、更新が終わるまで待ってください。その後ランチャーを閉じて、もう一度スキャンしてください。結果は「ファイルは正常です」になるはずです。
 step.blank.title = ランチャーが空白のウィンドウで開いた場合
 step.blank.text = すぐに閉じてください。待ったり、クリックしたり、入力したりせず、次に開く前にもう一度スキャンしてください。空白のウィンドウには他の原因もあり、このコンピューターが感染しているという意味ではありません。
 
@@ -349,6 +355,7 @@ meaning.dll_loaded = これらのプログラムは現在、マルウェアの D
 meaning.temp_file = エージェントがブラウザーの資格情報を収集したり、スクリーンショットを撮影したりしたときに、これらのファイルを書き込みました。
 meaning.launcher_running = ランチャーが実行されている間、攻撃者はランチャーにコマンドを送れます。
 meaning.launcher_file = このファイルがないと、ランチャーは重要な保護を失います。
+meaning.launcher_old = このランチャーは、NIKKE のものではないドメインにまだ接続しています。
 meaning.coverage = このスキャンの一部を実行できませんでした。対処方法は上の説明に書かれています。
 meaning.info = 参考情報です。判定には影響しません。
 
@@ -473,7 +480,9 @@ finding.launcher_running_clean.title = NIKKE ランチャーが実行中です
 finding.launcher_running_clean.detail = ランチャーは現在実行中ですが、このスキャンにはエージェントを示すものはありませんでした。参考情報として表示しています。
 # The launcher file of the December check.
 finding.file_fine.title = redirecturl.ini は正常です
-finding.file_fine.detail = ファイルがあり、www.nikkelauncher.com を含む行もあります。変更しないでください。
+finding.file_fine.detail = ファイルがあり、NIKKE のドメイン nikke-global.com が書かれています。変更しないでください。
+finding.file_old.title = redirecturl.ini は正常ですが、ランチャーが更新されていません
+finding.file_old.detail = ファイルにはまだ nikkelauncher[.]com が書かれています。2026 年 12 月 27 日の公式の更新で、このドメインは置き換えられます。
 finding.file_missing.title = redirecturl.ini がありません
 finding.file_empty.title = redirecturl.ini が空です
 finding.file_changed.title = redirecturl.ini に必要な行がありません
@@ -578,6 +587,7 @@ ui.happened.payload_build = ペイロードのビルド
 ui.happened.agent_runs = ログに記録されたエージェントの実行
 ui.todo.hint = 手順は 1 つずつ、順番に行ってください。ボタンを押すと該当するフォルダーやツールが開きますが、ファイルの削除はご自身で行ってください。このプログラムが何かを削除することはありません。
 ui.todo.note = これらの手順は、このスキャンで見つかったものに基づいており、行う順番に並んでいます。「完了」のチェックは保存されません。
+ui.todo.nothing = することはありません。
 # Shown when the window is closed before the What to do tab was opened, on an Infected or Exposed result.
 ui.close.title = まだ手順を確認していません
 ui.close.text = 「対処方法」の手順に、削除が必要なものと変更が必要なパスワードが書かれています。

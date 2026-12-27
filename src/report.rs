@@ -51,6 +51,7 @@ pub fn headline(verdict: Verdict, lang: Lang) -> &'static str {
             Verdict::NoTraces => "verdict.no_traces.title",
             Verdict::NotFound => "verdict.not_found.title",
             Verdict::FileProblem => "verdict.file_problem.title",
+            Verdict::LauncherOld => "verdict.launcher_old.title",
             Verdict::FileOk => "verdict.file_ok.title",
         },
     )
@@ -66,9 +67,15 @@ pub fn summary(r: &ScanResult, lang: Lang) -> &'static str {
             Verdict::NotFound if r.incident == Incident::December => "verdict.not_found.summary_december",
             Verdict::NotFound => "verdict.not_found.summary",
             Verdict::FileProblem => "verdict.file_problem.summary",
+            Verdict::LauncherOld => "verdict.launcher_old.summary",
             Verdict::FileOk => "verdict.file_ok.summary",
         },
     )
+}
+
+/// The [`block_lines`] to show. An updated launcher does not use the old domain, so it needs none.
+pub fn lines_to_add(r: &ScanResult, h: &HostsStatus) -> Vec<String> {
+    if r.verdict == Verdict::FileOk { Vec::new() } else { block_lines(h) }
 }
 
 /// Lines to paste into the hosts file, for the domains it does not block yet.
@@ -89,6 +96,11 @@ pub fn block_state(blocked: Option<bool>, lang: Lang) -> &'static str {
             None => "hosts.unknown",
         },
     )
+}
+
+/// Capital letters. In Turkish the capital of "i" is "İ", which `to_uppercase` does not know.
+fn upper(s: &str, lang: Lang) -> String {
+    if lang == Lang::Tr { s.replace('i', "İ").to_uppercase() } else { s.to_uppercase() }
 }
 
 /// 1234567 to "1,234,567".
@@ -183,7 +195,7 @@ pub fn render(r: &ScanResult, lang: Lang) -> String {
     let _ = writeln!(o, "{}", msg("report.scan_of").arg("scope", scope(r, lang)).render(lang));
     let _ = writeln!(o, "{}", msg("report.started").arg("time", r.started.as_str()).render(lang));
     let _ = writeln!(o);
-    let _ = writeln!(o, "{}", msg("report.verdict").arg("verdict", headline(r.verdict, lang).to_uppercase()).render(lang));
+    let _ = writeln!(o, "{}", msg("report.verdict").arg("verdict", upper(headline(r.verdict, lang), lang)).render(lang));
     let _ = writeln!(o, "{}", summary(r, lang));
     let _ = writeln!(o);
 
@@ -206,7 +218,11 @@ pub fn render(r: &ScanResult, lang: Lang) -> String {
     let _ = writeln!(o);
 
     let _ = writeln!(o, "{}", t("report.what_to_do"));
-    for (i, s) in guide::steps(r, lang).iter().enumerate() {
+    let steps = guide::steps(r, lang);
+    if steps.is_empty() {
+        let _ = writeln!(o, "  {}\n", t("ui.todo.nothing"));
+    }
+    for (i, s) in steps.iter().enumerate() {
         let _ = writeln!(o, "  {}. {}", i + 1, s.title);
         for part in &s.parts {
             match part {
@@ -290,7 +306,7 @@ pub fn render(r: &ScanResult, lang: Lang) -> String {
             let state = msg("report.domain_state").arg("domain", *domain).arg("state", block_state(*blocked, lang));
             let _ = writeln!(o, "  {}", state.render(lang));
         }
-        let lines = block_lines(h);
+        let lines = lines_to_add(r, h);
         if !lines.is_empty() {
             let _ = writeln!(o, "  {}", t("hosts.block_lines_intro"));
             for line in lines {

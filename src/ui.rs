@@ -705,7 +705,7 @@ impl App {
                 }
             })
             .on_press(Message::Tab(Tab::Todo));
-        let mut col = Column::new().spacing(14).push(hero).push(see);
+        let mut col = Column::new().spacing(14).push(hero).push((!d.steps.is_empty()).then_some(see));
         for a in guide::answers(r, self.lang) {
             col = col.push(answer_card(a, self.lang));
         }
@@ -720,6 +720,9 @@ impl App {
     }
 
     fn todo<'a>(&'a self, steps: &'a [Step]) -> Element<'a, Message> {
+        if steps.is_empty() {
+            return card(text(self.t("ui.todo.nothing"))).into();
+        }
         let mut col = Column::new().spacing(14).push(helper(self.t("ui.todo.hint"))).push(text(self.t("ui.todo.note")).color(MUTED));
         for (i, s) in steps.iter().enumerate() {
             col = col.push(self.step_card(i, s));
@@ -839,7 +842,7 @@ impl App {
                         .spacing(8),
                 );
             }
-            let lines = report::block_lines(h);
+            let lines = report::lines_to_add(r, h);
             if !lines.is_empty() {
                 p = p.push(text(self.t("hosts.block_lines_intro")));
                 p = p.push(mono_box(lines.join("\n")));
@@ -1293,7 +1296,7 @@ const NEUTRAL: Color = Color::from_rgb8(0x7a, 0x7f, 0x88); // 3.8:1
 fn verdict_color(verdict: Verdict) -> Color {
     match verdict {
         Verdict::Infected | Verdict::FileProblem => INFECTED,
-        Verdict::Exposed => EXPOSED,
+        Verdict::Exposed | Verdict::LauncherOld => EXPOSED,
         Verdict::NoTraces | Verdict::FileOk => NO_TRACES,
         Verdict::NotFound => NOT_FOUND,
     }
@@ -1385,7 +1388,7 @@ impl canvas::Program<Message> for Glyph {
                         frame.stroke(&path(&[(0.37, 0.34), (0.63, 0.60)], s, false), mark);
                         frame.stroke(&path(&[(0.63, 0.34), (0.37, 0.60)], s, false), mark);
                     }
-                    Verdict::Exposed => {
+                    Verdict::Exposed | Verdict::LauncherOld => {
                         frame.stroke(&path(&[(0.5, 0.26), (0.5, 0.54)], s, false), mark);
                         frame.fill(&circle(0.5, 0.69, 0.055), verdict_color(verdict));
                     }
