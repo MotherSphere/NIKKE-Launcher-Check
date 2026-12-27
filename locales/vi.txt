@@ -13,7 +13,7 @@
 # Mục nào thiếu trong bản dịch sẽ hiển thị văn bản tiếng Anh.
 
 # Dòng lệnh: nikke-check --help, và các lỗi in ra trong terminal.
-cli.usage = NIKKE Launcher Check: tìm dấu vết của vụ xâm phạm launcher NIKKE trên PC vào tháng 11/2026.\nChỉ đọc. Không truy cập mạng.\n\nCách dùng:\n  nikke-check                  Mở cửa sổ\n  nikke-check PATH             Mở cửa sổ và quét thư mục này\n  nikke-check --cli            Quét nhanh máy tính này, in kết quả dưới dạng báo cáo\n  nikke-check --cli --full     Quét toàn bộ: mở mọi thư mục trên mọi ổ đĩa cục bộ\n  nikke-check --cli PATH...    Chỉ quét các thư mục này (quét toàn bộ) và in báo cáo\n  nikke-check --cli --redact   Thay tên máy tính, tên người dùng, ID agent\n                               và thư mục home trong báo cáo (với mọi dạng --cli)\n  nikke-check --help           Hiện phần trợ giúp này\n\nNgôn ngữ:\n  --lang CODE    Thêm vào bất kỳ dạng nào ở trên để chọn ngôn ngữ cho cửa sổ và\n                 báo cáo. Không có tùy chọn này, chương trình dùng ngôn ngữ\n                 của hệ điều hành.\n                 CODE: {codes}\n\nMã thoát (--cli):\n  0  không tìm thấy dấu vết\n  1  bị phơi nhiễm (chỉ có cảnh báo)\n  2  đã nhiễm (có dấu vết nghiêm trọng)\n  3  không tìm thấy bản cài đặt NIKKE hay dữ liệu launcher\n  4  đối số không hợp lệ, hoặc có thư mục không đọc được\n
+cli.usage = NIKKE Launcher Check: tìm dấu vết của vụ xâm phạm launcher NIKKE trên PC vào tháng 11/2026.\nChỉ đọc. Không truy cập mạng.\n\nCách dùng:\n  nikke-check                  Mở cửa sổ\n  nikke-check PATH             Mở cửa sổ và quét thư mục này\n  nikke-check --cli            Quét nhanh máy tính này, in kết quả dưới dạng báo cáo\n  nikke-check --cli --full     Quét toàn bộ: mở mọi thư mục trên mọi ổ đĩa cục bộ\n  nikke-check --cli PATH...    Chỉ quét các thư mục này (quét toàn bộ) và in báo cáo\n  nikke-check --cli --redact   Thay tên máy tính, tên người dùng, ID agent\n                               và thư mục home trong báo cáo (với mọi dạng --cli)\n  nikke-check --cli --december Kiểm tra vấn đề của tháng 12/2026 thay vì tháng 11\n                               (với mọi dạng --cli)\n  nikke-check --help           Hiện phần trợ giúp này\n\nNgôn ngữ:\n  --lang CODE    Thêm vào bất kỳ dạng nào ở trên để chọn ngôn ngữ cho cửa sổ và\n                 báo cáo. Không có tùy chọn này, chương trình dùng ngôn ngữ\n                 của hệ điều hành.\n                 CODE: {codes}\n\nMã thoát (--cli):\n  0  không tìm thấy dấu vết; với --december: tệp bình thường\n  1  bị phơi nhiễm (chỉ có cảnh báo)\n  2  đã nhiễm (có dấu vết nghiêm trọng); với --december: khoan mở launcher\n  3  không tìm thấy bản cài đặt NIKKE hay dữ liệu launcher\n  4  đối số không hợp lệ, hoặc có thư mục không đọc được\n
 cli.unknown_argument = Đối số không xác định: {arg}
 cli.lang_missing = --lang cần một mã ngôn ngữ: {codes}
 cli.lang_unknown = Mã ngôn ngữ không xác định: {code}. Hãy dùng một trong các mã sau: {codes}
@@ -26,6 +26,13 @@ cli.error_box = Không mở được cửa sổ:\n{error}\n\nĐể xem báo cáo
 # Thanh trên cùng, màn hình bắt đầu và phần đầu báo cáo.
 report.read_only = Chỉ đọc. Không truy cập mạng.
 report.about = Ngày 27/9/2026, bốn tệp trên CDN của Level Infinite bị sửa để nạp một script từ insightjs.com bên trong launcher NIKKE trên PC. Chậm nhất là từ ngày 23/10/2026, script đó đã tải về một agent truy cập từ xa (insight.bundle) có thể chạy lệnh, đọc tệp, chụp màn hình và thu thập dữ liệu trình duyệt. Ba trong bốn tệp đã được thay thế vào ngày 3/11. Tệp thứ tư đã được làm sạch vào ngày 28/10, nhưng một số máy chủ CDN vẫn phân phối bản cũ vào ngày 3/11. Ngày 4/11, Level Infinite đã xác nhận bản sửa lỗi. Công cụ này tìm các dấu vết mà trình tải (loader) và agent để lại trên ổ đĩa.
+# The two checks of the start screen: a title, a few words, and the text shown for December.
+# Write nikkelauncher[.]com with the brackets in sentences, so that it never becomes a link.
+incident.november.title = Tháng 11/2026
+incident.november.subject = Phần mềm độc hại trong launcher
+incident.december.title = Tháng 12/2026
+incident.december.subject = Tên miền nikkelauncher[.]com
+incident.december.about = Ngày 24/12/2026, một người không rõ danh tính đã đăng ký nikkelauncher[.]com, tên miền mà launcher trên PC kết nối tới khi khởi động. Lượt kiểm tra này tìm một tệp trong mỗi launcher NIKKE trên máy tính này, Launcher\\intl_service\\redirecturl.ini, và cho bạn biết nếu tệp bị thiếu hoặc trống. Nó cũng kiểm tra xem tệp hosts của bạn có chặn tên miền này không. Nó không tìm phần mềm độc hại của tháng 11.
 # Phạm vi đã quét ("Phạm vi quét: ...", "Đang quét ...").
 report.scope.computer = máy tính này
 report.scope.quick = máy tính này (quét nhanh)
@@ -40,6 +47,11 @@ verdict.no_traces.title = Không tìm thấy dấu vết
 verdict.no_traces.summary = Không tìm thấy dấu vết nào của script độc hại hay agent trong các tệp NIKKE mà lượt quét này tìm được.
 verdict.not_found.title = Không tìm thấy NIKKE
 verdict.not_found.summary = Không tìm thấy bản cài đặt NIKKE hay dữ liệu launcher ở những nơi lượt quét này đã kiểm tra.
+verdict.not_found.summary_december = Không tìm thấy launcher NIKKE nào ở những nơi lượt quét này đã kiểm tra, nên không kiểm tra được tệp.
+verdict.file_problem.title = Khoan mở launcher
+verdict.file_problem.summary = Tệp redirecturl.ini của launcher bị thiếu, trống, đã bị thay đổi hoặc không đọc được. Trước hết hãy làm theo các bước trong "Cần làm gì".
+verdict.file_ok.title = Tệp bình thường
+verdict.file_ok.summary = Mọi launcher NIKKE mà lượt quét này tìm thấy đều có tệp redirecturl.ini bình thường.
 
 # Nhãn mức độ của các phát hiện, và thẻ trong báo cáo ("[NGHIÊM TRỌNG]").
 severity.critical = NGHIÊM TRỌNG
@@ -60,6 +72,7 @@ group.coverage = Phạm vi quét
 report.caveat.debug_log = debug.log sẽ mất khi thư mục NIKKE bị xóa hoặc cài lại. Mục kiểm tra k2f.agent.state trong dữ liệu launcher không phụ thuộc vào tệp này.
 report.caveat.not_proof = Việc không tìm thấy gì không chứng minh được rằng máy tính sạch.
 report.caveat.no_logs = Các lệnh mà agent đã chạy không để lại nhật ký, nên công cụ này không thể biết kẻ tấn công đã làm gì.
+report.caveat.file_versions = Lượt kiểm tra này được làm dựa trên launcher phiên bản 0.0.6.904 và 0.0.6.905. Nó chưa được thử trên Windows và với phiên bản Google Play Games.
 
 # Bảo vệ: tệp hosts, trong Chi tiết và trong báo cáo.
 hosts.blocked = đã chặn
@@ -167,6 +180,10 @@ answer.protected.question = Bạn đã được bảo vệ cho lần sau chưa?
 answer.protected.not_checked = Tệp hosts chưa được kiểm tra.
 answer.protected.domain = {domain}: {state} trong tệp hosts.
 answer.protected.ip = Tệp hosts không chặn được địa chỉ IP, và lượt quét này không kiểm tra được tường lửa. Hãy chặn 89.127.233.127 và 89.126.250.172 trong tường lửa hoặc router của bạn.
+# The answers of the December check.
+answer.file.question = Tệp redirecturl.ini của launcher có bình thường không?
+answer.file.not_november = Lượt kiểm tra này không tìm phần mềm độc hại. Với vụ tấn công tháng 11, hãy chọn Tháng 11/2026 ở màn hình bắt đầu.
+answer.blocked.question = Tên miền có đang bị chặn trên máy tính này không?
 
 # Các lần agent chạy tìm thấy trong nhật ký, mỗi lần một dòng: "{time}: {what}".
 run.line = {time}: {what}
@@ -204,11 +221,11 @@ common.files_other = {n} tệp
 # "Cần làm gì": các bước. Sau mỗi tiêu đề là các văn bản của bước đó.
 step.scan_folder.title = Quét thư mục cài đặt NIKKE
 step.scan_folder.windows = Nếu NIKKE được cài ở nơi mà lượt quét này chưa tìm, chẳng hạn trên một ổ đĩa khác, hãy quét thư mục đó bằng "Quét một thư mục...". Bạn cũng có thể quét thư mục đó bằng lệnh này trong PowerShell, chạy từ thư mục chứa chương trình này. Thay D:\\Games\\NIKKE bằng thư mục NIKKE của bạn.
-step.scan_folder.other = Nếu NIKKE được cài ở nơi mà lượt quét này chưa tìm, chẳng hạn trên một ổ đĩa khác, hãy quét thư mục đó: dùng "Quét một thư mục..." trong cửa sổ, hoặc chạy nikke-check --cli <folder> trong terminal.
+step.scan_folder.other = Nếu NIKKE được cài ở nơi mà lượt quét này chưa tìm, chẳng hạn trên một ổ đĩa khác, hãy quét thư mục đó: dùng "Quét một thư mục..." trong cửa sổ, hoặc chạy nikke-check {cli} <folder> trong terminal.
 step.full_scan.title = Chạy lượt quét toàn bộ
 step.full_scan.intro = Đây là lượt quét nhanh, chỉ mở thư mục sâu tối đa {depth} cấp. Nếu bạn không biết NIKKE nằm ở đâu, hoặc có thể còn một bản cũ nằm sâu hơn, lượt quét toàn bộ sẽ mở mọi thư mục trên mọi ổ đĩa cục bộ. Việc này có thể mất nhiều thời gian với ổ đĩa lớn.
 step.full_scan.powershell = Trong PowerShell, từ thư mục chứa chương trình này:
-step.full_scan.terminal = Trong terminal: nikke-check --cli --full
+step.full_scan.terminal = Trong terminal: nikke-check {cli} --full
 step.close.title_launcher = Đóng launcher
 step.close.title_programs = Đóng các chương trình đang chạy phần mềm độc hại
 step.close.launcher = Launcher NIKKE đang chạy. Trong khi launcher chạy, kẻ tấn công có thể gửi lệnh tới máy tính này. Hãy đóng launcher ngay và ngắt kết nối máy tính này khỏi mạng.
@@ -273,6 +290,7 @@ step.password.secret = Thu hồi và thay thế: {what}, {path}.
 step.password.other = Mọi mật khẩu, token API, khóa SSH hoặc ví khác được lưu trên máy tính này.
 step.password.wine = Khi chạy trong Wine, agent có thể đọc toàn bộ thư mục home của bạn qua ổ Z: và các biến môi trường của tiến trình launcher, không chỉ prefix Wine.
 step.block.title_domains = Chặn các tên miền
+step.block.title_december = Chặn nikkelauncher[.]com
 step.block.title_ips = Chặn địa chỉ IP của kẻ tấn công
 step.block.all_blocked = Tệp hosts của bạn đã chặn cả ba tên miền.
 step.block.notepad = Mở menu Bắt đầu, gõ Notepad, bấm chuột phải vào Notepad và chọn "Chạy với tư cách quản trị viên". Trong Notepad, chọn Tệp > Mở, dán đường dẫn tệp hosts bên dưới vào ô Tên tệp rồi nhấn Enter.
@@ -281,6 +299,7 @@ step.block.tee = Chạy lệnh này trong terminal. Lệnh sẽ thêm các dòng
 # Đi sau văn bản ở trên, ngoài macOS.
 step.block.deck = Trên Steam Deck, nếu bạn chưa từng đặt mật khẩu, hãy đặt mật khẩu bằng passwd trước.
 step.block.scan_again = Sau đó hãy quét lại: phần Bảo vệ, trong Chi tiết, sẽ hiển thị từng tên miền là đã chặn.
+step.block.tested = Khi thử trên Linux với Wine, trang đăng nhập của launcher vẫn mở bình thường khi có các dòng này. Để bỏ chặn, hãy xóa chúng.
 step.block.ips = Tệp hosts không chặn được địa chỉ IP. Hãy chặn 89.127.233.127 và 89.126.250.172 trong tường lửa hoặc router của bạn.
 step.block.firewall = Để thêm quy tắc tường lửa Windows, hãy bấm chuột phải vào nút Bắt đầu, chọn Terminal (Quản trị viên) hoặc Windows PowerShell (Quản trị viên), rồi chạy:
 step.block.macos = Trên macOS, hãy chặn chúng trong phần cài đặt của router.
@@ -294,11 +313,23 @@ step.wait.fixed = Level Infinite đã xác nhận bản sửa lỗi vào ngày 4
 step.wait.evidence = Để giữ lại bằng chứng, hãy thực hiện các bước kiểm tra trước, hoặc sao chép thư mục sang nơi khác trước khi xóa.
 step.wait.keep_blocked = Hãy tiếp tục chặn các tên miền và địa chỉ IP: hiện vẫn chưa rõ kẻ tấn công đã có quyền ghi vào CDN bằng cách nào.
 step.wait.reinstall = Agent có thể chạy bất kỳ lệnh nào, nên cài lại hệ điều hành là cách an toàn nhất để chắc chắn máy tính này sạch.
+# The steps of the December check.
+step.keep_closed.title = Cứ để launcher đóng
+step.keep_closed.text = Đừng mở launcher trước khi làm xong các bước bên dưới. Nếu nó đang mở, hãy đóng lại. Hãy chắc chắn rằng nikke_launcher.exe và tbs_browser.exe không còn chạy.
+step.by_hand.title = Tự kiểm tra tệp
+step.by_hand.text = Chương trình này không đọc được tệp. Hãy mở tệp bằng một trình soạn thảo văn bản như Notepad. Nếu bạn thấy một dòng có www.nikkelauncher.com thì tệp bình thường: đóng lại, không thay đổi gì. Nếu tệp bị thiếu hoặc trống, hãy cài lại launcher từ trang web chính thức.
+step.reinstall.title = Cài lại launcher
+step.reinstall.text = Chỉ tải trình cài đặt từ trang web chính thức của NIKKE. Đừng chỉnh sửa tệp, và đừng nhận bản sao của tệp từ bất kỳ ai.
+step.check_again.title = Quét lại trước khi mở launcher
+step.check_again.text = Chúng tôi chưa thử trên Windows xem việc cài lại có khôi phục tệp này không. Chỉ mở launcher khi lượt quét mới cho biết tệp bình thường.
+step.blank.title = Nếu launcher mở ra một cửa sổ trống
+step.blank.text = Hãy đóng nó ngay. Đừng chờ, đừng bấm, đừng gõ gì cả, và quét lại trước khi mở. Cửa sổ trống có thể do nguyên nhân khác và không có nghĩa là máy tính này bị nhiễm phần mềm độc hại.
 
 # Chi tiết: các nhóm phát hiện.
 section.proof = Bằng chứng phần mềm độc hại đã chạy
 section.cleanup = Những thứ cần dọn dẹp
 section.signs = Dấu hiệu phơi nhiễm
+section.launcher_file = Tệp của launcher
 section.info = Thông tin
 section.coverage = Những gì lượt quét này không kiểm tra được
 
@@ -317,6 +348,7 @@ meaning.legacy_dll = Một phiên bản cũ hơn của agent đã đặt DLL c�
 meaning.dll_loaded = Các chương trình này hiện đang chạy DLL của phần mềm độc hại. Windows giữ DLL được nạp cho đến khi các chương trình này thoát hoặc Windows khởi động lại.
 meaning.temp_file = Agent đã ghi các tệp này trong lúc thu thập thông tin đăng nhập trình duyệt hoặc chụp màn hình.
 meaning.launcher_running = Trong khi launcher chạy, kẻ tấn công có thể gửi lệnh tới nó.
+meaning.launcher_file = Không có tệp này, launcher mất đi một lớp bảo vệ quan trọng.
 meaning.coverage = Không thực hiện được một phần của lượt quét này. Phần văn bản ở trên cho biết cần làm gì.
 meaning.info = Chỉ để tham khảo. Không làm thay đổi kết luận.
 
@@ -365,13 +397,13 @@ secret.ssh = Khóa riêng tư SSH
 finding.no_install.title = Không tìm thấy thư mục cài đặt NIKKE
 finding.no_install.detail = Đã tìm thấy dữ liệu launcher nhưng không thấy thư mục cài đặt, nên debug.log và nhật ký tải xuống chưa được kiểm tra. Nếu bạn biết NIKKE được cài ở đâu, hãy quét thư mục đó: dùng "Quét một thư mục..." trong cửa sổ, hoặc nikke-check --cli <folder>.
 finding.quick_scan.title = Đây là lượt quét nhanh
-finding.quick_scan.detail_windows = Lượt quét đã đọc các đường dẫn cài đặt mà launcher ghi trong sổ đăng ký, dữ liệu launcher và mọi thư mục nằm sâu tối đa {depth} cấp tính từ gốc của mỗi ổ đĩa cục bộ. Một thư mục NIKKE nằm sâu hơn {depth} cấp mà launcher không còn ghi lại chỉ được tìm thấy bằng lượt quét toàn bộ ("Quét toàn bộ" trong cửa sổ, hoặc nikke-check --cli --full) hoặc bằng "Quét một thư mục...".
-finding.quick_scan.detail_macos = Lượt quét đã đọc các thư mục prefix Wine thường gặp, các đường dẫn cài đặt mà những prefix đó ghi lại, và mọi thư mục nằm sâu tối đa {depth} cấp dưới /. Một thư mục NIKKE nằm sâu hơn {depth} cấp mà launcher không còn ghi lại chỉ được tìm thấy bằng lượt quét toàn bộ ("Quét toàn bộ" trong cửa sổ, hoặc nikke-check --cli --full) hoặc bằng "Quét một thư mục...".
-finding.quick_scan.detail_linux = Lượt quét đã đọc các thư mục prefix Wine thường gặp, các đường dẫn cài đặt mà những prefix đó ghi lại, và mọi thư mục nằm sâu tối đa {depth} cấp dưới /, dưới thư mục home của bạn và dưới mỗi ổ đĩa trong /mnt, /media và /run/media. Một thư mục NIKKE nằm sâu hơn {depth} cấp mà launcher không còn ghi lại chỉ được tìm thấy bằng lượt quét toàn bộ ("Quét toàn bộ" trong cửa sổ, hoặc nikke-check --cli --full) hoặc bằng "Quét một thư mục...".
+finding.quick_scan.detail_windows = Lượt quét đã đọc các đường dẫn cài đặt mà launcher ghi trong sổ đăng ký, dữ liệu launcher và mọi thư mục nằm sâu tối đa {depth} cấp tính từ gốc của mỗi ổ đĩa cục bộ. Một thư mục NIKKE nằm sâu hơn {depth} cấp mà launcher không còn ghi lại chỉ được tìm thấy bằng lượt quét toàn bộ ("Quét toàn bộ" trong cửa sổ, hoặc nikke-check {cli} --full) hoặc bằng "Quét một thư mục...".
+finding.quick_scan.detail_macos = Lượt quét đã đọc các thư mục prefix Wine thường gặp, các đường dẫn cài đặt mà những prefix đó ghi lại, và mọi thư mục nằm sâu tối đa {depth} cấp dưới /. Một thư mục NIKKE nằm sâu hơn {depth} cấp mà launcher không còn ghi lại chỉ được tìm thấy bằng lượt quét toàn bộ ("Quét toàn bộ" trong cửa sổ, hoặc nikke-check {cli} --full) hoặc bằng "Quét một thư mục...".
+finding.quick_scan.detail_linux = Lượt quét đã đọc các thư mục prefix Wine thường gặp, các đường dẫn cài đặt mà những prefix đó ghi lại, và mọi thư mục nằm sâu tối đa {depth} cấp dưới /, dưới thư mục home của bạn và dưới mỗi ổ đĩa trong /mnt, /media và /run/media. Một thư mục NIKKE nằm sâu hơn {depth} cấp mà launcher không còn ghi lại chỉ được tìm thấy bằng lượt quét toàn bộ ("Quét toàn bộ" trong cửa sổ, hoặc nikke-check {cli} --full) hoặc bằng "Quét một thư mục...".
 finding.unreadable.title = Không đọc được một số thư mục
 finding.unreadable.detail = Lượt quét không được phép mở các thư mục này, nên không có gì bên trong được kiểm tra. Trên macOS, hãy cấp quyền Truy cập toàn bộ ổ đĩa cho Terminal (hoặc cho ứng dụng bạn đã dùng để mở công cụ này) trong Cài đặt hệ thống > Quyền riêng tư & Bảo mật, rồi quét lại. Trên các hệ thống khác, hãy quét lại bằng một tài khoản người dùng có quyền đọc các thư mục đó.
 finding.network.title = Chưa quét các ổ đĩa mạng
-finding.network.detail = Lượt quét máy tính bỏ qua ổ đĩa mạng và các điểm gắn kết từ xa, vì đọc chúng chậm và một ổ bị ngắt kết nối có thể làm lượt quét bị dừng. Nếu NIKKE được cài trên một ổ như vậy, hãy quét ổ đó bằng "Quét một thư mục..." hoặc nikke-check --cli <folder>.
+finding.network.detail = Lượt quét máy tính bỏ qua ổ đĩa mạng và các điểm gắn kết từ xa, vì đọc chúng chậm và một ổ bị ngắt kết nối có thể làm lượt quét bị dừng. Nếu NIKKE được cài trên một ổ như vậy, hãy quét ổ đó bằng "Quét một thư mục..." hoặc nikke-check {cli} <folder>.
 finding.log_server.title = {file} có nhắc tới máy chủ agent
 finding.log_server.detail = {file} có nhắc tới analytics.insightjs.com hoặc insight.bundle. Máy chủ đó gửi agent, nên launcher đã đi tới bước yêu cầu agent.
 finding.log_mention.title = {file} có nhắc tới insightjs
@@ -439,6 +471,17 @@ finding.launcher_running.title = Launcher NIKKE đang chạy
 finding.launcher_running.detail = Hãy đóng launcher ngay lập tức (kết thúc tiến trình nếu nó không đóng) và ngắt kết nối mạng. Trong khi launcher chạy, kẻ tấn công có thể gửi lệnh tới máy tính này.
 finding.launcher_running_clean.title = Launcher NIKKE đang chạy
 finding.launcher_running_clean.detail = Launcher hiện đang chạy, và không có gì trong lượt quét này cho thấy agent. Mục này chỉ được liệt kê để tham khảo.
+# The launcher file of the December check.
+finding.file_fine.title = redirecturl.ini bình thường
+finding.file_fine.detail = Tệp có ở đó và có dòng chứa www.nikkelauncher.com. Đừng thay đổi tệp.
+finding.file_missing.title = Thiếu redirecturl.ini
+finding.file_empty.title = redirecturl.ini trống
+finding.file_changed.title = redirecturl.ini không có dòng cần có
+finding.file_bad.detail = Đừng mở launcher. Hãy cài lại từ trang web chính thức, rồi quét lại.
+finding.file_unreadable.title = Không đọc được redirecturl.ini
+finding.file_unreadable.detail = Chương trình này không đọc được tệp. Đừng mở launcher trước khi bạn tự kiểm tra tệp.
+finding.no_launcher.title = Không có chương trình launcher trong thư mục này
+finding.no_launcher.detail = Thư mục này có nhật ký của launcher nhưng không có nikke_launcher.exe. Ở đây không có launcher nào để mở, nên tệp không được kiểm tra.
 finding.dll_loaded.title = DLL duy trì hiện đang được nạp
 finding.dll_loaded.detail = Các chương trình này đang nạp platform_experience_helper.dll của phần mềm độc hại. Windows không cho xóa tệp cho đến khi các chương trình này thoát, và Chrome sẽ nạp lại tệp ở lần khởi động tiếp theo nếu khóa HKCU vẫn còn. Hãy xóa khóa sổ đăng ký, khởi động lại Windows, rồi xóa thư mục của DLL.
 
@@ -503,7 +546,7 @@ ui.notice.save_failed_plain = Không lưu được báo cáo.
 ui.notice.open_failed = Không mở được: {error}
 ui.notice.open_failed_plain = Không mở được.
 # Màn hình bắt đầu. Bong bóng lời thoại của nhân vật hướng dẫn hiển thị trước.
-ui.home.hint = Xin chào, tôi là MotherSphere. Hãy bắt đầu với "Quét máy tính này". Công cụ chỉ đọc tệp: nó không xóa gì và không gửi gì qua mạng.
+ui.home.hint = Xin chào, tôi là MotherSphere. Hãy chọn tháng 11 hoặc tháng 12, rồi bắt đầu bằng "Quét máy tính này". Công cụ chỉ đọc tệp: không xóa gì và không gửi gì qua mạng.
 ui.home.title = Chưa quét
 ui.home.computer = Quét máy tính
 ui.home.quick_windows = Đọc các đường dẫn cài đặt mà launcher ghi trong sổ đăng ký, hồ sơ người dùng của bạn, dữ liệu launcher và mọi thư mục nằm sâu tối đa 5 cấp trên mỗi ổ đĩa cục bộ. Thường xong trong vài giây.
@@ -513,7 +556,7 @@ ui.home.full = Lượt quét toàn bộ mở mọi thư mục trên mọi ổ đ
 ui.home.folder = Quét thư mục
 ui.home.folder_text = Quét một thư mục và mọi thứ bên trong, kể cả prefix Wine nằm trong đó.
 ui.home.drop = Bạn cũng có thể thả một thư mục vào cửa sổ này.
-ui.home.no_dialog = Nếu hộp thoại chọn thư mục không mở, hãy chạy nikke-check --cli <folder> trong terminal.
+ui.home.no_dialog = Nếu hộp thoại chọn thư mục không mở, hãy chạy nikke-check {cli} <folder> trong terminal.
 # Màn hình quét.
 ui.scan.title = Đang quét {target}
 ui.scan.elapsed = đã trôi qua
@@ -529,7 +572,7 @@ ui.tile.folders = Thư mục
 ui.tile.locations = Vị trí đã tìm thấy
 ui.tile.findings = Phát hiện đến lúc này
 ui.failed.windows = Lượt quét đã dừng do lỗi nội bộ. Hãy thử lại, hoặc chạy {command} trong PowerShell, từ thư mục chứa chương trình này, để xem báo cáo.
-ui.failed.other = Lượt quét đã dừng do lỗi nội bộ. Hãy thử lại, hoặc chạy nikke-check --cli để xem báo cáo trong terminal.
+ui.failed.other = Lượt quét đã dừng do lỗi nội bộ. Hãy thử lại, hoặc chạy nikke-check {cli} để xem báo cáo trong terminal.
 # Màn hình kết quả.
 ui.happened.payload_build = Bản dựng payload
 ui.happened.agent_runs = Các lần agent chạy trong nhật ký
@@ -538,6 +581,7 @@ ui.todo.note = Các bước này dựa trên những gì lượt quét tìm th�
 # Hiển thị khi cửa sổ bị đóng trước khi mở tab Cần làm gì, với kết quả Đã nhiễm hoặc Bị phơi nhiễm.
 ui.close.title = Bạn chưa xem các bước
 ui.close.text = Các bước trong "Cần làm gì" cho bạn biết cần dọn dẹp những gì và cần đổi những mật khẩu nào.
+ui.close.text_december = Các bước trong "Cần làm gì" cho bạn biết cần làm gì trước khi mở lại launcher.
 ui.close.anyway = Vẫn đóng
 ui.tile.critical = Nghiêm trọng
 ui.tile.warnings = Cảnh báo

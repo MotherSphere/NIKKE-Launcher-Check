@@ -13,7 +13,7 @@
 # Bir çeviride eksik olan giriş İngilizce metni gösterir.
 
 # Komut satırı: nikke-check --help ve terminalde yazılan hatalar.
-cli.usage = NIKKE Launcher Check: Kasım 2026 NIKKE PC başlatıcısı saldırısının izlerini arar.\nSalt okunur. Ağ erişimi yok.\n\nKullanım:\n  nikke-check                  Pencereyi açar\n  nikke-check YOL              Pencereyi açar ve bu klasörü tarar\n  nikke-check --cli            Bu bilgisayarı hızlı tarar ve bir rapor yazar\n  nikke-check --cli --full     Tam tarama: her yerel sürücüdeki her klasörü açar\n  nikke-check --cli YOL...     Yalnızca bu klasörleri eksiksiz tarar ve bir rapor yazar\n  nikke-check --cli --redact   Rapordaki bilgisayar adını, kullanıcı adlarını,\n                               ajan kimliklerini ve ana klasörü başka bir metinle\n                               değiştirir (her --cli biçiminde)\n  nikke-check --help           Bu yardımı gösterir\n\nDil:\n  --lang KOD     Pencerenin ve raporun dilini seçmek için yukarıdaki\n                 biçimlerden herhangi birine ekleyin. Belirtilmezse\n                 sistemin dili otomatik olarak kullanılır.\n                 KOD: {codes}\n\nÇıkış kodları (--cli):\n  0  iz bulunamadı\n  1  maruz kalmış (yalnızca uyarılar)\n  2  enfekte (kritik izler)\n  3  NIKKE kurulumu veya başlatıcı verisi bulunamadı\n  4  geçersiz bağımsız değişkenler veya okunamayan bir klasör\n
+cli.usage = NIKKE Launcher Check: Kasım 2026 NIKKE PC başlatıcısı saldırısının izlerini arar.\nSalt okunur. Ağ erişimi yok.\n\nKullanım:\n  nikke-check                  Pencereyi açar\n  nikke-check YOL              Pencereyi açar ve bu klasörü tarar\n  nikke-check --cli            Bu bilgisayarı hızlı tarar ve bir rapor yazar\n  nikke-check --cli --full     Tam tarama: her yerel sürücüdeki her klasörü açar\n  nikke-check --cli YOL...     Yalnızca bu klasörleri eksiksiz tarar ve bir rapor yazar\n  nikke-check --cli --redact   Rapordaki bilgisayar adını, kullanıcı adlarını,\n                               ajan kimliklerini ve ana klasörü başka bir metinle\n                               değiştirir (her --cli biçiminde)\n  nikke-check --cli --december Bunun yerine Aralık 2026 sorununu kontrol eder\n                               (her --cli biçiminde)\n  nikke-check --help           Bu yardımı gösterir\n\nDil:\n  --lang KOD     Pencerenin ve raporun dilini seçmek için yukarıdaki\n                 biçimlerden herhangi birine ekleyin. Belirtilmezse\n                 sistemin dili otomatik olarak kullanılır.\n                 KOD: {codes}\n\nÇıkış kodları (--cli):\n  0  iz bulunamadı; --december ile: dosyada sorun yok\n  1  maruz kalmış (yalnızca uyarılar)\n  2  enfekte (kritik izler); --december ile: başlatıcıyı henüz açmayın\n  3  NIKKE kurulumu veya başlatıcı verisi bulunamadı\n  4  geçersiz bağımsız değişkenler veya okunamayan bir klasör\n
 cli.unknown_argument = Bilinmeyen bağımsız değişken: {arg}
 cli.lang_missing = --lang için bir dil kodu gerekir: {codes}
 cli.lang_unknown = Bilinmeyen dil kodu: {code}. Şunlardan birini kullanın: {codes}
@@ -26,6 +26,13 @@ cli.error_box = Pencere açılamadı:\n{error}\n\nRaporu pencere olmadan almak i
 # Üst çubuk, başlangıç ekranı ve rapor başlığı.
 report.read_only = Salt okunur. Ağ erişimi yok.
 report.about = 27 Eylül 2026'da Level Infinite CDN'i üzerindeki dört dosya, NIKKE PC başlatıcısının içinde insightjs.com adresinden bir betik yükleyecek şekilde değiştirildi. Bu betik en geç 23 Ekim 2026'dan itibaren bir uzaktan erişim ajanı (insight.bundle) indirdi. Bu ajan komut çalıştırabilir, dosya okuyabilir, ekran görüntüsü alabilir ve tarayıcı verilerini toplayabilir. Dosyalardan üçü 3 Kasım'da yenileriyle değiştirildi. Dördüncüsü 28 Ekim'de temizlendi, ancak bazı CDN sunucuları 3 Kasım'da hâlâ eski kopyayı dağıtıyordu. Level Infinite 4 Kasım'da sorunun düzeltildiğini onayladı. Bu araç, yükleyicinin ve ajanın diskte bıraktığı izleri arar.
+# The two checks of the start screen: a title, a few words, and the text shown for December.
+# Write nikkelauncher[.]com with the brackets in sentences, so that it never becomes a link.
+incident.november.title = Kasım 2026
+incident.november.subject = Başlatıcıdaki kötü amaçlı yazılım
+incident.december.title = Aralık 2026
+incident.december.subject = nikkelauncher[.]com alan adı
+incident.december.about = 24 Aralık 2026'da kimliği bilinmeyen biri, PC başlatıcısının açılırken bağlandığı nikkelauncher[.]com alan adını kaydettirdi. Bu kontrol, bu bilgisayardaki her NIKKE başlatıcısında bir dosyayı, Launcher\\intl_service\\redirecturl.ini dosyasını arar ve eksik veya boş olup olmadığını söyler. Hosts dosyanızın bu alan adını engelleyip engellemediğini de kontrol eder. Kasım ayındaki kötü amaçlı yazılımı aramaz.
 # Taranan yer ("Taranan: ...", "Taranıyor: ...").
 report.scope.computer = bu bilgisayar
 report.scope.quick = bu bilgisayar (hızlı tarama)
@@ -40,6 +47,11 @@ verdict.no_traces.title = İz bulunamadı
 verdict.no_traces.summary = Bu taramanın bulduğu NIKKE dosyalarında kötü amaçlı betiğe veya ajana ait bir iz bulunamadı.
 verdict.not_found.title = NIKKE bulunamadı
 verdict.not_found.summary = Bu taramanın kontrol ettiği yerlerde NIKKE kurulumu veya başlatıcı verisi bulunamadı.
+verdict.not_found.summary_december = Bu taramanın baktığı yerlerde NIKKE başlatıcısı bulunamadı, bu yüzden dosya kontrol edilemedi.
+verdict.file_problem.title = Başlatıcıyı henüz açmayın
+verdict.file_problem.summary = Başlatıcının redirecturl.ini dosyası eksik, boş, değiştirilmiş veya okunamıyor. Önce "Ne yapmalı" sekmesindeki adımları uygulayın.
+verdict.file_ok.title = Dosyada sorun yok
+verdict.file_ok.summary = redirecturl.ini dosyası, bu taramanın bulduğu her NIKKE başlatıcısında yerinde.
 
 # Bulguların önem etiketleri ve rapordaki etiketler ("[KRİTİK]").
 severity.critical = KRİTİK
@@ -60,6 +72,7 @@ group.coverage = Tarama kapsamı
 report.caveat.debug_log = NIKKE klasörü silindiğinde veya yeniden kurulduğunda debug.log kaybolur. Başlatıcı verilerindeki k2f.agent.state kontrolü bu dosyaya bağlı değildir.
 report.caveat.not_proof = Hiçbir şey bulunmaması, bilgisayarın temiz olduğunu kanıtlamaz.
 report.caveat.no_logs = Ajanın çalıştırdığı komutlar günlük bırakmaz, bu nedenle bu araç saldırganın ne yaptığını belirleyemez.
+report.caveat.file_versions = Bu kontrol, başlatıcının 0.0.6.904 ve 0.0.6.905 sürümlerine göre hazırlandı. Windows'ta ve Google Play Games sürümünde denenmedi.
 
 # Koruma: Ayrıntılar'da ve raporda hosts dosyası.
 hosts.blocked = engellenmiş
@@ -167,6 +180,10 @@ answer.protected.question = Bir dahaki sefere karşı korunuyor musunuz?
 answer.protected.not_checked = Bu tarama hosts dosyasını kontrol etmedi.
 answer.protected.domain = {domain}: hosts dosyasında {state}.
 answer.protected.ip = IP adresleri hosts dosyasıyla engellenemez ve bu tarama güvenlik duvarını kontrol edemez. 89.127.233.127 ve 89.126.250.172 adreslerini güvenlik duvarınızda veya yönlendiricinizde engelleyin.
+# The answers of the December check.
+answer.file.question = Başlatıcının dosyası yerinde mi?
+answer.file.not_november = Bu kontrol kötü amaçlı yazılım aramaz. Kasım ayındaki saldırı için başlangıç ekranında Kasım 2026'yı seçin.
+answer.blocked.question = Alan adı bu bilgisayarda engellenmiş mi?
 
 # Günlüklerde bulunan ajan çalışmaları, her biri bir satır: "{time}: {what}".
 run.line = {time}: {what}
@@ -204,11 +221,11 @@ common.files_other = {n} dosya
 # "Ne yapmalı": adımlar. Her başlığın ardından kendi metinleri gelir.
 step.scan_folder.title = NIKKE'nin kurulu olduğu klasörü tarayın
 step.scan_folder.windows = NIKKE bu taramanın bakmadığı bir yerde, örneğin başka bir sürücüde kuruluysa o klasörü "Klasör tara..." ile tarayın. Bu programın bulunduğu klasörde PowerShell'den aşağıdaki komutu çalıştırarak da tarayabilirsiniz. D:\\Games\\NIKKE yerine kendi NIKKE klasörünüzü yazın.
-step.scan_folder.other = NIKKE bu taramanın bakmadığı bir yerde, örneğin başka bir sürücüde kuruluysa o klasörü tarayın: pencerede "Klasör tara..." ile veya terminalde nikke-check --cli <klasör> ile.
+step.scan_folder.other = NIKKE bu taramanın bakmadığı bir yerde, örneğin başka bir sürücüde kuruluysa o klasörü tarayın: pencerede "Klasör tara..." ile veya terminalde nikke-check {cli} <klasör> ile.
 step.full_scan.title = Tam taramayı çalıştırın
 step.full_scan.intro = Bu bir hızlı taramaydı. Hızlı tarama klasörleri yalnızca {depth} düzey derinliğe kadar açar. NIKKE'nin nerede olduğunu bilmiyorsanız veya daha derinde eski bir kopya olabilirse tam tarama her yerel sürücüdeki her klasörü açar. Büyük sürücülerde uzun sürebilir.
 step.full_scan.powershell = Bu programın bulunduğu klasörde, PowerShell'de:
-step.full_scan.terminal = Terminalde: nikke-check --cli --full
+step.full_scan.terminal = Terminalde: nikke-check {cli} --full
 step.close.title_launcher = Başlatıcıyı kapatın
 step.close.title_programs = Kötü amaçlı yazılımı çalıştıran programları kapatın
 step.close.launcher = NIKKE başlatıcısı çalışıyor. Başlatıcı çalıştığı sürece saldırgan bu bilgisayara komut gönderebilir. Başlatıcıyı hemen kapatın ve bu bilgisayarın ağ bağlantısını kesin.
@@ -273,6 +290,7 @@ step.password.secret = İptal edin ve yenisiyle değiştirin: {what}, {path}.
 step.password.other = Bu bilgisayarda kayıtlı diğer her parola, API belirteci, SSH anahtarı veya cüzdan.
 step.password.wine = Wine altında ajan yalnızca Wine prefix'ini değil, Z: sürücüsü üzerinden tüm ana klasörünüzü ve başlatıcı işleminin ortam değişkenlerini de okuyabiliyordu.
 step.block.title_domains = Alan adlarını engelleyin
+step.block.title_december = nikkelauncher[.]com alan adını engelleyin
 step.block.title_ips = Saldırganın IP adreslerini engelleyin
 step.block.all_blocked = Üç alan adı da hosts dosyanızda engellenmiş.
 step.block.notepad = Başlat menüsünü açın, Not Defteri yazın, Not Defteri'ne sağ tıklayın ve "Yönetici olarak çalıştır" seçeneğini belirleyin. Not Defteri'nde Dosya > Aç'ı seçin, aşağıdaki hosts dosyası yolunu Dosya adı kutusuna yapıştırın ve Enter tuşuna basın.
@@ -281,6 +299,7 @@ step.block.tee = Terminalde şu komutu çalıştırın. Komut satırları /etc/h
 # macOS dışında yukarıdaki metnin ardından gelir.
 step.block.deck = Steam Deck'te daha önce hiç parola belirlemediyseniz önce passwd ile bir parola belirleyin.
 step.block.scan_again = Sonra yeniden tarayın: Ayrıntılar sekmesindeki Koruma bölümü her alan adını engellenmiş olarak gösterir.
+step.block.tested = Linux'ta Wine ile yapılan bir testte başlatıcının giriş sayfası bu satırlarla da normal açıldı. Engeli kaldırmak için satırları silin.
 step.block.ips = IP adresleri hosts dosyasıyla engellenemez. 89.127.233.127 ve 89.126.250.172 adreslerini güvenlik duvarınızda veya yönlendiricinizde engelleyin.
 step.block.firewall = Windows güvenlik duvarı kuralı eklemek için Başlat düğmesine sağ tıklayın, Terminal (Yönetici) veya Windows PowerShell (Yönetici) seçeneğini belirleyin ve şunu çalıştırın:
 step.block.macos = macOS'ta bunları yönlendiricinizin ayarlarından engelleyin.
@@ -294,11 +313,23 @@ step.wait.fixed = Level Infinite 4 Kasım 2026'da sorunun düzeltildiğini onayl
 step.wait.evidence = Kanıtları saklamak için önce kontrolleri yapın veya klasörü silmeden önce başka bir yere kopyalayın.
 step.wait.keep_blocked = Alan adlarını ve IP adreslerini engellenmiş tutun: saldırganın CDN'e nasıl yazma erişimi elde ettiği hâlâ bilinmiyor.
 step.wait.reinstall = Ajan herhangi bir komutu çalıştırabiliyordu, bu nedenle bu bilgisayarın temiz olduğundan emin olmanın en güvenli yolu işletim sistemini yeniden kurmaktır.
+# The steps of the December check.
+step.keep_closed.title = Başlatıcıyı kapalı tutun
+step.keep_closed.text = Aşağıdaki adımlar bitmeden başlatıcıyı açmayın. Şu anda açıksa kapatın. nikke_launcher.exe ve tbs_browser.exe işlemlerinin artık çalışmadığından emin olun.
+step.by_hand.title = Dosyayı elle kontrol edin
+step.by_hand.text = Bu program dosyayı okuyamadı. Dosyayı Not Defteri gibi bir metin düzenleyiciyle açın. İçinde www.nikkelauncher.com geçen bir satır görüyorsanız dosyada sorun yok: hiçbir şeyi değiştirmeden kapatın. Dosya yoksa veya boşsa başlatıcıyı resmi siteden yeniden kurun.
+step.reinstall.title = Başlatıcıyı yeniden kurun
+step.reinstall.text = Yükleyiciyi yalnızca resmi NIKKE sitesinden indirin. Dosyayı düzenlemeyin ve kimseden kopyasını kabul etmeyin.
+step.check_again.title = Başlatıcıyı açmadan önce yeniden tarayın
+step.check_again.text = Yeniden kurulumun dosyayı geri getirip getirmediğini Windows'ta test etmedik. Başlatıcıyı ancak yeni bir tarama dosyada sorun olmadığını söylediğinde açın.
+step.blank.title = Başlatıcı boş bir pencereyle açılırsa
+step.blank.text = Hemen kapatın. Beklemeyin, tıklamayın, hiçbir şey yazmayın ve açmadan önce yeniden tarayın. Boş pencerenin başka nedenleri olabilir. Boş bir pencere, bu bilgisayarın enfekte olduğu anlamına gelmez.
 
 # Ayrıntılar: bulgu grupları.
 section.proof = Kötü amaçlı yazılımın çalıştığına dair kanıt
 section.cleanup = Temizlenecekler
 section.signs = Maruz kalma belirtileri
+section.launcher_file = Başlatıcının dosyası
 section.info = Bilgi
 section.coverage = Bu taramada kontrol edilemeyenler
 
@@ -317,6 +348,7 @@ meaning.legacy_dll = Ajanın daha eski bir sürümü DLL dosyasını buraya koyd
 meaning.dll_loaded = Bu programlar şu anda kötü amaçlı yazılımın DLL dosyasını çalıştırıyor. Windows, programlar kapanana veya Windows yeniden başlayana kadar DLL dosyasını yüklü tutar.
 meaning.temp_file = Ajan bu dosyaları tarayıcı kimlik bilgilerini veya ekran görüntülerini toplarken yazdı.
 meaning.launcher_running = Başlatıcı çalıştığı sürece saldırgan ona komut gönderebilir.
+meaning.launcher_file = Bu dosya olmadan başlatıcı önemli bir korumasını kaybeder.
 meaning.coverage = Bu taramanın bir bölümü yapılamadı. Ne yapmanız gerektiği yukarıdaki metinde yazıyor.
 meaning.info = Yalnızca bağlam bilgisidir. Sonucu değiştirmez.
 
@@ -365,13 +397,13 @@ secret.ssh = SSH özel anahtarı
 finding.no_install.title = NIKKE kurulum klasörü bulunamadı
 finding.no_install.detail = Başlatıcı verileri bulundu, ancak kurulum klasörü bulunamadı. Bu nedenle debug.log ve indirme günlükleri kontrol edilmedi. NIKKE'nin nereye kurulu olduğunu biliyorsanız o klasörü tarayın: pencerede "Klasör tara..." ile veya nikke-check --cli <klasör> ile.
 finding.quick_scan.title = Bu bir hızlı taramaydı
-finding.quick_scan.detail_windows = Tarama, başlatıcının kayıt defterine kaydettiği kurulum yollarını, başlatıcı verilerini ve her yerel sürücünün kökünden {depth} düzey aşağıya kadar her klasörü okudu. {depth} düzeyden daha derinde olan ve başlatıcının artık kaydını tutmadığı bir NIKKE klasörü yalnızca tam taramayla (pencerede "Tam tarama" veya nikke-check --cli --full) ya da "Klasör tara..." ile bulunur.
-finding.quick_scan.detail_macos = Tarama, olağan Wine prefix klasörlerini, bu prefix'lerin kaydettiği kurulum yollarını ve / altında {depth} düzeye kadar her klasörü okudu. {depth} düzeyden daha derinde olan ve başlatıcının artık kaydını tutmadığı bir NIKKE klasörü yalnızca tam taramayla (pencerede "Tam tarama" veya nikke-check --cli --full) ya da "Klasör tara..." ile bulunur.
-finding.quick_scan.detail_linux = Tarama, olağan Wine prefix klasörlerini, bu prefix'lerin kaydettiği kurulum yollarını ve / dizininin, ana klasörünüzün ve /mnt, /media ile /run/media altındaki her sürücünün {depth} düzey altına kadar her klasörü okudu. {depth} düzeyden daha derinde olan ve başlatıcının artık kaydını tutmadığı bir NIKKE klasörü yalnızca tam taramayla (pencerede "Tam tarama" veya nikke-check --cli --full) ya da "Klasör tara..." ile bulunur.
+finding.quick_scan.detail_windows = Tarama, başlatıcının kayıt defterine kaydettiği kurulum yollarını, başlatıcı verilerini ve her yerel sürücünün kökünden {depth} düzey aşağıya kadar her klasörü okudu. {depth} düzeyden daha derinde olan ve başlatıcının artık kaydını tutmadığı bir NIKKE klasörü yalnızca tam taramayla (pencerede "Tam tarama" veya nikke-check {cli} --full) ya da "Klasör tara..." ile bulunur.
+finding.quick_scan.detail_macos = Tarama, olağan Wine prefix klasörlerini, bu prefix'lerin kaydettiği kurulum yollarını ve / altında {depth} düzeye kadar her klasörü okudu. {depth} düzeyden daha derinde olan ve başlatıcının artık kaydını tutmadığı bir NIKKE klasörü yalnızca tam taramayla (pencerede "Tam tarama" veya nikke-check {cli} --full) ya da "Klasör tara..." ile bulunur.
+finding.quick_scan.detail_linux = Tarama, olağan Wine prefix klasörlerini, bu prefix'lerin kaydettiği kurulum yollarını ve / dizininin, ana klasörünüzün ve /mnt, /media ile /run/media altındaki her sürücünün {depth} düzey altına kadar her klasörü okudu. {depth} düzeyden daha derinde olan ve başlatıcının artık kaydını tutmadığı bir NIKKE klasörü yalnızca tam taramayla (pencerede "Tam tarama" veya nikke-check {cli} --full) ya da "Klasör tara..." ile bulunur.
 finding.unreadable.title = Bazı klasörler okunamadı
 finding.unreadable.detail = Taramanın bu klasörleri açmasına izin verilmedi, bu nedenle içlerindeki hiçbir şey kontrol edilmedi. macOS'ta Terminal'e (veya bu aracı başlattığınız uygulamaya) Sistem Ayarları > Gizlilik ve Güvenlik bölümünden Tam Disk Erişimi verin, sonra yeniden tarayın. Diğer sistemlerde bu klasörleri okuyabilen bir kullanıcı olarak yeniden tarayın.
 finding.network.title = Ağ sürücüleri taranmadı
-finding.network.detail = Bilgisayar taraması ağ sürücülerini ve uzak bağlama noktalarını atlar, çünkü bunları okumak yavaştır ve bağlantısı kesilmiş bir sürücü taramayı durdurabilir. NIKKE bunlardan birine kuruluysa onu "Klasör tara..." veya nikke-check --cli <klasör> ile tarayın.
+finding.network.detail = Bilgisayar taraması ağ sürücülerini ve uzak bağlama noktalarını atlar, çünkü bunları okumak yavaştır ve bağlantısı kesilmiş bir sürücü taramayı durdurabilir. NIKKE bunlardan birine kuruluysa onu "Klasör tara..." veya nikke-check {cli} <klasör> ile tarayın.
 finding.log_server.title = {file} dosyasında ajan sunucusunun adı geçiyor
 finding.log_server.detail = {file} dosyasında analytics.insightjs.com veya insight.bundle geçiyor. Bu sunucu ajanı gönderir, yani başlatıcı ajanı isteme aşamasına kadar geldi.
 finding.log_mention.title = {file} dosyasında insightjs geçiyor
@@ -439,6 +471,17 @@ finding.launcher_running.title = NIKKE başlatıcısı şu anda çalışıyor
 finding.launcher_running.detail = Başlatıcıyı hemen kapatın (kapanmazsa işlemi sonlandırın) ve ağ bağlantısını kesin. Başlatıcı çalıştığı sürece saldırgan bu bilgisayara komut gönderebilir.
 finding.launcher_running_clean.title = NIKKE başlatıcısı çalışıyor
 finding.launcher_running_clean.detail = Başlatıcı şu anda çalışıyor ve bu taramada ajanı gösteren hiçbir şey yok. Bilgi amacıyla listelenmiştir.
+# The launcher file of the December check.
+finding.file_fine.title = redirecturl.ini dosyasında sorun yok
+finding.file_fine.detail = Dosya yerinde ve içinde www.nikkelauncher.com geçen satır var. Dosyayı değiştirmeyin.
+finding.file_missing.title = redirecturl.ini eksik
+finding.file_empty.title = redirecturl.ini boş
+finding.file_changed.title = redirecturl.ini beklenen satırı içermiyor
+finding.file_bad.detail = Başlatıcıyı açmayın. Resmi siteden yeniden kurun, sonra yeniden tarayın.
+finding.file_unreadable.title = redirecturl.ini okunamadı
+finding.file_unreadable.detail = Bu program dosyayı okuyamadı. Dosyayı elle kontrol etmeden başlatıcıyı açmayın.
+finding.no_launcher.title = Bu klasörde başlatıcı programı yok
+finding.no_launcher.detail = Bu klasörde başlatıcı günlükleri var ama nikke_launcher.exe yok. Burada açılacak bir başlatıcı olmadığı için dosya kontrol edilmedi.
 finding.dll_loaded.title = Kalıcılık DLL dosyası şu anda yüklü
 finding.dll_loaded.detail = Bu programlarda kötü amaçlı yazılımın platform_experience_helper.dll dosyası yüklü. Windows, programlar kapanana kadar dosyayı kilitli tutar ve HKCU anahtarı durduğu sürece Chrome bir sonraki başlangıcında dosyayı yeniden yükler. Kayıt defteri anahtarını silin, Windows'u yeniden başlatın, sonra DLL dosyasının klasörünü silin.
 
@@ -503,7 +546,7 @@ ui.notice.save_failed_plain = Rapor kaydedilemedi.
 ui.notice.open_failed = Açılamadı: {error}
 ui.notice.open_failed_plain = Açılamadı.
 # Başlangıç ekranı. Önce yardımcının konuşma balonu gelir.
-ui.home.hint = Merhaba, ben MotherSphere. "Bu bilgisayarı tara" ile başlayın. Bu araç yalnızca dosyaları okur: hiçbir şeyi silmez ve ağ üzerinden hiçbir şey göndermez.
+ui.home.hint = Merhaba, ben MotherSphere. Kasım veya Aralık'ı seçin, sonra "Bu bilgisayarı tara" ile başlayın. Bu araç yalnızca dosyaları okur: hiçbir şeyi silmez ve ağ üzerinden hiçbir şey göndermez.
 ui.home.title = Henüz tarama yapılmadı
 ui.home.computer = Bilgisayar taraması
 ui.home.quick_windows = Başlatıcının kayıt defterine kaydettiği kurulum yollarını, kullanıcı profilinizi, başlatıcı verilerini ve her yerel sürücüde 5 düzey derinliğe kadar her klasörü okur. Genellikle birkaç saniyede biter.
@@ -513,7 +556,7 @@ ui.home.full = Tam tarama, başlatıcının artık kaydını tutmadığı ve 5 d
 ui.home.folder = Klasör taraması
 ui.home.folder_text = Bir klasörü ve altındaki her şeyi, içindeki Wine prefix'leri de dâhil olmak üzere tarar.
 ui.home.drop = Bir klasörü bu pencereye sürükleyip bırakarak da tarayabilirsiniz.
-ui.home.no_dialog = Klasör seçme penceresi açılmazsa terminalde nikke-check --cli <klasör> komutunu çalıştırın.
+ui.home.no_dialog = Klasör seçme penceresi açılmazsa terminalde nikke-check {cli} <klasör> komutunu çalıştırın.
 # Tarama ekranı.
 ui.scan.title = Taranıyor: {target}
 ui.scan.elapsed = geçen süre
@@ -529,7 +572,7 @@ ui.tile.folders = Klasörler
 ui.tile.locations = Bulunan konumlar
 ui.tile.findings = Şimdiye kadarki bulgular
 ui.failed.windows = Tarama bir iç hatayla durdu. Yeniden deneyin veya raporu görmek için bu programın bulunduğu klasörde PowerShell'de {command} komutunu çalıştırın.
-ui.failed.other = Tarama bir iç hatayla durdu. Yeniden deneyin veya raporu terminalde görmek için nikke-check --cli komutunu çalıştırın.
+ui.failed.other = Tarama bir iç hatayla durdu. Yeniden deneyin veya raporu terminalde görmek için nikke-check {cli} komutunu çalıştırın.
 # Sonuç ekranı.
 ui.happened.payload_build = Ajan dosyası derlemesi
 ui.happened.agent_runs = Günlüklerde ajanın çalışma kayıtları
@@ -538,6 +581,7 @@ ui.todo.note = Bu adımlar bu taramanın bulduklarına göre hazırlandı ve uyg
 # Sonuç Enfekte veya Maruz kalmış olduğunda, Ne yapmalı sekmesi açılmadan pencere kapatılırsa gösterilir.
 ui.close.title = Adımlara henüz bakmadınız
 ui.close.text = "Ne yapmalı" sekmesindeki adımlar neleri temizlemeniz ve hangi parolaları değiştirmeniz gerektiğini söyler.
+ui.close.text_december = "Ne yapmalı" sekmesindeki adımlar, başlatıcıyı yeniden açmadan önce ne yapmanız gerektiğini söyler.
 ui.close.anyway = Yine de kapat
 ui.tile.critical = Kritik
 ui.tile.warnings = Uyarılar

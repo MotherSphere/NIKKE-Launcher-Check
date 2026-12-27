@@ -13,7 +13,7 @@
 # An entry missing from a translation shows the English text.
 
 # Command line: nikke-check --help, and errors printed in the terminal.
-cli.usage = NIKKE Launcher Check: cerca tracce della compromissione del launcher di NIKKE per PC di novembre 2026.\nSola lettura. Nessun accesso alla rete.\n\nUso:\n  nikke-check                    Apre la finestra\n  nikke-check PERCORSO           Apre la finestra e analizza questa cartella\n  nikke-check --cli              Analisi rapida di questo computer, mostrata\n                                 come report\n  nikke-check --cli --full       Analisi completa: apre tutte le cartelle di\n                                 tutte le unità locali\n  nikke-check --cli PERCORSO...  Analizza per intero solo queste cartelle e\n                                 mostra un report\n  nikke-check --cli --redact     Sostituisce nel report il nome del computer,\n                                 i nomi utente, gli ID dell'agente e la\n                                 cartella home (con qualsiasi forma di --cli)\n  nikke-check --help             Mostra questa guida\n\nLingua:\n  --lang CODICE  Aggiungilo a una delle forme qui sopra per scegliere la lingua\n                 della finestra e del report. Senza --lang, il programma usa la\n                 prima lingua preferita del sistema che abbia una traduzione\n                 o, se non ce n'è nessuna, l'inglese.\n                 CODICE: {codes}\n\nCodici di uscita (--cli):\n  0  nessuna traccia trovata\n  1  esposto (solo avvisi)\n  2  infetto (tracce critiche)\n  3  nessuna installazione di NIKKE né dati del launcher trovati\n  4  argomenti non validi, o una cartella che non si può leggere\n
+cli.usage = NIKKE Launcher Check: cerca tracce della compromissione del launcher di NIKKE per PC di novembre 2026.\nSola lettura. Nessun accesso alla rete.\n\nUso:\n  nikke-check                    Apre la finestra\n  nikke-check PERCORSO           Apre la finestra e analizza questa cartella\n  nikke-check --cli              Analisi rapida di questo computer, mostrata\n                                 come report\n  nikke-check --cli --full       Analisi completa: apre tutte le cartelle di\n                                 tutte le unità locali\n  nikke-check --cli PERCORSO...  Analizza per intero solo queste cartelle e\n                                 mostra un report\n  nikke-check --cli --redact     Sostituisce nel report il nome del computer,\n                                 i nomi utente, gli ID dell'agente e la\n                                 cartella home (con qualsiasi forma di --cli)\n  nikke-check --cli --december   Controlla invece il problema di dicembre 2026\n                                 (con qualsiasi forma di --cli)\n  nikke-check --help             Mostra questa guida\n\nLingua:\n  --lang CODICE  Aggiungilo a una delle forme qui sopra per scegliere la lingua\n                 della finestra e del report. Senza --lang, il programma usa la\n                 prima lingua preferita del sistema che abbia una traduzione\n                 o, se non ce n'è nessuna, l'inglese.\n                 CODICE: {codes}\n\nCodici di uscita (--cli):\n  0  nessuna traccia trovata; con --december: il file è a posto\n  1  esposto (solo avvisi)\n  2  infetto (tracce critiche); con --december: non aprire ancora il launcher\n  3  nessuna installazione di NIKKE né dati del launcher trovati\n  4  argomenti non validi, o una cartella che non si può leggere\n
 cli.unknown_argument = Argomento sconosciuto: {arg}
 cli.lang_missing = --lang richiede un codice lingua: {codes}
 cli.lang_unknown = Codice lingua sconosciuto: {code}. Usa uno di questi: {codes}
@@ -26,6 +26,13 @@ cli.error_box = Impossibile aprire la finestra:\n{error}\n\nPer ottenere il repo
 # Top bar, start screen and report header.
 report.read_only = Sola lettura. Nessun accesso alla rete.
 report.about = Il 27 settembre 2026 quattro file sulla CDN di Level Infinite sono stati modificati per caricare uno script da insightjs.com all'interno del launcher di NIKKE per PC. Almeno dal 23 ottobre 2026, quello script scaricava un agente di accesso remoto (insight.bundle) in grado di eseguire comandi, leggere file, acquisire screenshot e raccogliere dati del browser. Tre dei file sono stati sostituiti il 3 novembre. Il quarto è stato ripulito il 28 ottobre, ma alcuni server della CDN distribuivano ancora la vecchia copia il 3 novembre. Level Infinite ha confermato una correzione il 4 novembre. Questo strumento cerca le tracce che il loader e l'agente lasciano sul disco.
+# The two checks of the start screen: a title, a few words, and the text shown for December.
+# Write nikkelauncher[.]com with the brackets in sentences, so that it never becomes a link.
+incident.november.title = Novembre 2026
+incident.november.subject = Malware nel launcher
+incident.december.title = Dicembre 2026
+incident.december.subject = Il dominio nikkelauncher[.]com
+incident.december.about = Il 24 dicembre 2026 una persona sconosciuta ha registrato nikkelauncher[.]com, un dominio a cui il launcher per PC si connette all'avvio. Questo controllo cerca un file in ogni launcher di NIKKE su questo computer, Launcher\\intl_service\\redirecturl.ini, e ti dice se manca o è vuoto. Controlla anche che il tuo file hosts blocchi il dominio. Non cerca il malware di novembre.
 # What was scanned ("Scan of: ...", "Scanning ...").
 report.scope.computer = questo computer
 report.scope.quick = questo computer (analisi rapida)
@@ -40,6 +47,11 @@ verdict.no_traces.title = Nessuna traccia trovata
 verdict.no_traces.summary = Nei file di NIKKE individuati da questa analisi non è stata trovata alcuna traccia dello script dannoso né dell'agente.
 verdict.not_found.title = NIKKE non trovato
 verdict.not_found.summary = Nei percorsi controllati da questa analisi non è stata trovata alcuna installazione di NIKKE né dati del launcher.
+verdict.not_found.summary_december = Nei posti controllati da questa analisi non è stato trovato nessun launcher di NIKKE, quindi non è stato possibile controllare il file.
+verdict.file_problem.title = Non aprire ancora il launcher
+verdict.file_problem.summary = Il file redirecturl.ini del launcher manca, è vuoto, è stato modificato o non è leggibile. Segui prima i passaggi in "Cosa fare".
+verdict.file_ok.title = Il file è a posto
+verdict.file_ok.summary = Il file redirecturl.ini è presente in ogni launcher di NIKKE trovato da questa analisi.
 
 # Severity badges of the findings, and the tags of the report ("[CRITICAL]").
 severity.critical = CRITICO
@@ -60,6 +72,7 @@ group.coverage = Copertura dell'analisi
 report.caveat.debug_log = debug.log va perso quando la cartella di NIKKE viene eliminata o reinstallata. Il controllo di k2f.agent.state nei dati del launcher non dipende da questo file.
 report.caveat.not_proof = Non trovare nulla non dimostra che il computer sia pulito.
 report.caveat.no_logs = I comandi eseguiti dall'agente non lasciano log, quindi questo strumento non può stabilire cosa abbia fatto l'attaccante.
+report.caveat.file_versions = Questo controllo è stato creato a partire dalle versioni 0.0.6.904 e 0.0.6.905 del launcher. Non è stato provato su Windows né sulla versione Google Play Games.
 
 # Protection: the hosts file, in Details and in the report.
 hosts.blocked = bloccato
@@ -167,6 +180,10 @@ answer.protected.question = Il computer è protetto per la prossima volta?
 answer.protected.not_checked = Il file hosts non è stato controllato.
 answer.protected.domain = {domain}: {state} nel file hosts.
 answer.protected.ip = Il file hosts non può bloccare indirizzi IP e questa analisi non può controllare un firewall. Blocca 89.127.233.127 e 89.126.250.172 nel firewall o nel router.
+# The answers of the December check.
+answer.file.question = Il file del launcher è al suo posto?
+answer.file.not_november = Questo controllo non cerca malware. Per l'attacco di novembre, scegli Novembre 2026 nella schermata iniziale.
+answer.blocked.question = Il dominio è bloccato su questo computer?
 
 # The agent runs found in the logs, one line each: "{time}: {what}".
 run.line = {time}: {what}
@@ -204,11 +221,11 @@ common.files_other = {n} file
 # "What to do": the steps. Each title is followed by its texts.
 step.scan_folder.title = Analizza la cartella in cui è installato NIKKE
 step.scan_folder.windows = Se NIKKE è installato in un punto che questa analisi non ha controllato, ad esempio un'altra unità, analizza quella cartella con "Analizza una cartella...". In PowerShell, dalla cartella che contiene questo programma, puoi analizzarla anche con questo comando. Sostituisci D:\\Games\\NIKKE con la tua cartella di NIKKE.
-step.scan_folder.other = Se NIKKE è installato in un punto che questa analisi non ha controllato, ad esempio un'altra unità, analizza quella cartella: "Analizza una cartella..." nella finestra, oppure nikke-check --cli <cartella> in un terminale.
+step.scan_folder.other = Se NIKKE è installato in un punto che questa analisi non ha controllato, ad esempio un'altra unità, analizza quella cartella: "Analizza una cartella..." nella finestra, oppure nikke-check {cli} <cartella> in un terminale.
 step.full_scan.title = Esegui l'analisi completa
 step.full_scan.intro = Questa era un'analisi rapida, che apre le cartelle solo fino a {depth} livelli di profondità. Se non sai dove si trova NIKKE, o se una vecchia copia potrebbe trovarsi più in profondità, l'analisi completa apre tutte le cartelle di tutte le unità locali. Su unità grandi può richiedere molto tempo.
 step.full_scan.powershell = In PowerShell, dalla cartella che contiene questo programma:
-step.full_scan.terminal = In un terminale: nikke-check --cli --full
+step.full_scan.terminal = In un terminale: nikke-check {cli} --full
 step.close.title_launcher = Chiudi il launcher
 step.close.title_programs = Chiudi i programmi che eseguono il malware
 step.close.launcher = Il launcher di NIKKE è in esecuzione. Finché è in esecuzione, l'attaccante può inviare comandi a questo computer. Chiudilo subito e scollega questo computer dalla rete.
@@ -273,6 +290,7 @@ step.password.secret = Revoca e sostituisci: {what}, {path}.
 step.password.other = Qualsiasi altra password, token API, chiave SSH o wallet memorizzato su questo computer.
 step.password.wine = Con Wine, l'agente poteva leggere l'intera cartella home tramite l'unità Z: e le variabili d'ambiente del processo del launcher, non solo il prefisso Wine.
 step.block.title_domains = Blocca i domini
+step.block.title_december = Blocca nikkelauncher[.]com
 step.block.title_ips = Blocca gli indirizzi IP dell'attaccante
 step.block.all_blocked = Il file hosts blocca i tre domini.
 step.block.notepad = Apri il menu Start, digita Blocco note, fai clic con il pulsante destro del mouse sull'app e scegli "Esegui come amministratore". In Blocco note scegli File > Apri, incolla il percorso del file hosts riportato sotto nella casella Nome file e premi Invio.
@@ -281,6 +299,7 @@ step.block.tee = Esegui questo comando in un terminale. Aggiunge le righe a /etc
 # Follows the text above, outside macOS.
 step.block.deck = Su Steam Deck, se non l'hai mai fatto, imposta prima una password con passwd.
 step.block.scan_again = Poi ripeti l'analisi: in Dettagli, la sezione Protezione mostrerà ogni dominio come bloccato.
+step.block.tested = In una prova su Linux con Wine, con queste righe la pagina di accesso del launcher si apriva ancora normalmente. Per annullare il blocco, eliminale.
 step.block.ips = Il file hosts non può bloccare indirizzi IP. Blocca 89.127.233.127 e 89.126.250.172 nel firewall o nel router.
 step.block.firewall = Per aggiungere una regola a Windows Firewall, fai clic con il pulsante destro del mouse sul pulsante Start, scegli Terminale (Admin) o Windows PowerShell (amministratore) ed esegui:
 step.block.macos = Su macOS, bloccali nelle impostazioni del router.
@@ -294,11 +313,23 @@ step.wait.fixed = Level Infinite ha confermato una correzione il 4 novembre 2026
 step.wait.evidence = Per conservare le prove, esegui prima i controlli, oppure copia la cartella altrove prima di eliminarla.
 step.wait.keep_blocked = Lascia bloccati i domini e gli indirizzi IP: non si sa ancora come l'attaccante abbia ottenuto l'accesso in scrittura alla CDN.
 step.wait.reinstall = L'agente poteva eseguire qualsiasi comando, quindi reinstallare il sistema operativo è il modo più sicuro per avere la certezza che questo computer sia pulito.
+# The steps of the December check.
+step.keep_closed.title = Tieni chiuso il launcher
+step.keep_closed.text = Non aprire il launcher prima di aver completato i passaggi qui sotto. Se è aperto, chiudilo. Assicurati che nikke_launcher.exe e tbs_browser.exe non siano più in esecuzione.
+step.by_hand.title = Controlla il file a mano
+step.by_hand.text = Questo programma non è riuscito a leggere il file. Aprilo con un editor di testo come Blocco note. Se vedi una riga con www.nikkelauncher.com, il file è a posto: chiudilo senza modificare nulla. Se manca o è vuoto, reinstalla il launcher dal sito ufficiale.
+step.reinstall.title = Reinstalla il launcher
+step.reinstall.text = Scarica il programma di installazione solo dal sito ufficiale di NIKKE. Non modificare il file e non accettarne una copia da nessuno.
+step.check_again.title = Ripeti l'analisi prima di aprire il launcher
+step.check_again.text = Non abbiamo provato su Windows se una reinstallazione rimette il file al suo posto. Apri il launcher solo quando una nuova analisi dice che il file è a posto.
+step.blank.title = Se il launcher si apre con una finestra vuota
+step.blank.text = Chiudilo subito. Non aspettare, non cliccare, non digitare nulla, e ripeti l'analisi prima di aprirlo. Una finestra vuota può avere altre cause e non significa che questo computer sia infetto.
 
 # Details: the groups of findings.
 section.proof = Prove che il malware è stato eseguito
 section.cleanup = Da ripulire
 section.signs = Segni di esposizione
+section.launcher_file = Il file del launcher
 section.info = Informazioni
 section.coverage = Cosa questa analisi non ha potuto controllare
 
@@ -317,6 +348,7 @@ meaning.legacy_dll = Una versione precedente dell'agente ha messo qui la sua DLL
 meaning.dll_loaded = Questi programmi stanno eseguendo ora la DLL del malware. Windows la mantiene caricata finché non vengono chiusi o finché Windows non viene riavviato.
 meaning.temp_file = L'agente ha scritto questi file mentre raccoglieva le credenziali del browser o acquisiva screenshot.
 meaning.launcher_running = Finché il launcher è in esecuzione, l'attaccante può inviargli comandi.
+meaning.launcher_file = Senza questo file, il launcher perde una protezione importante.
 meaning.coverage = Non è stato possibile completare una parte di questa analisi. Il testo sopra indica cosa fare.
 meaning.info = Solo contesto. Non cambia l'esito.
 
@@ -365,13 +397,13 @@ secret.ssh = Chiave privata SSH
 finding.no_install.title = Cartella di installazione di NIKKE non trovata
 finding.no_install.detail = Sono stati trovati i dati del launcher, ma non la cartella di installazione, quindi debug.log e i log di download non sono stati controllati. Se sai dove è installato NIKKE, analizza quella cartella: "Analizza una cartella..." nella finestra, oppure nikke-check --cli <cartella>.
 finding.quick_scan.title = Questa era un'analisi rapida
-finding.quick_scan.detail_windows = Ha letto i percorsi di installazione che il launcher registra nel Registro di sistema, i dati del launcher e tutte le cartelle fino a {depth} livelli sotto la radice di ogni unità locale. Una cartella di NIKKE a più di {depth} livelli di profondità che il launcher non registra più viene trovata solo dall'analisi completa ("Analisi completa" nella finestra, oppure nikke-check --cli --full) o da "Analizza una cartella...".
-finding.quick_scan.detail_macos = Ha letto le cartelle abituali dei prefissi Wine, i percorsi di installazione registrati in quei prefissi e tutte le cartelle fino a {depth} livelli sotto /. Una cartella di NIKKE a più di {depth} livelli di profondità che il launcher non registra più viene trovata solo dall'analisi completa ("Analisi completa" nella finestra, oppure nikke-check --cli --full) o da "Analizza una cartella...".
-finding.quick_scan.detail_linux = Ha letto le cartelle abituali dei prefissi Wine, i percorsi di installazione registrati in quei prefissi e tutte le cartelle fino a {depth} livelli sotto /, sotto la cartella home e sotto ogni unità in /mnt, /media e /run/media. Una cartella di NIKKE a più di {depth} livelli di profondità che il launcher non registra più viene trovata solo dall'analisi completa ("Analisi completa" nella finestra, oppure nikke-check --cli --full) o da "Analizza una cartella...".
+finding.quick_scan.detail_windows = Ha letto i percorsi di installazione che il launcher registra nel Registro di sistema, i dati del launcher e tutte le cartelle fino a {depth} livelli sotto la radice di ogni unità locale. Una cartella di NIKKE a più di {depth} livelli di profondità che il launcher non registra più viene trovata solo dall'analisi completa ("Analisi completa" nella finestra, oppure nikke-check {cli} --full) o da "Analizza una cartella...".
+finding.quick_scan.detail_macos = Ha letto le cartelle abituali dei prefissi Wine, i percorsi di installazione registrati in quei prefissi e tutte le cartelle fino a {depth} livelli sotto /. Una cartella di NIKKE a più di {depth} livelli di profondità che il launcher non registra più viene trovata solo dall'analisi completa ("Analisi completa" nella finestra, oppure nikke-check {cli} --full) o da "Analizza una cartella...".
+finding.quick_scan.detail_linux = Ha letto le cartelle abituali dei prefissi Wine, i percorsi di installazione registrati in quei prefissi e tutte le cartelle fino a {depth} livelli sotto /, sotto la cartella home e sotto ogni unità in /mnt, /media e /run/media. Una cartella di NIKKE a più di {depth} livelli di profondità che il launcher non registra più viene trovata solo dall'analisi completa ("Analisi completa" nella finestra, oppure nikke-check {cli} --full) o da "Analizza una cartella...".
 finding.unreadable.title = Impossibile leggere alcune cartelle
 finding.unreadable.detail = L'analisi non aveva l'autorizzazione per aprire queste cartelle, quindi il loro contenuto non è stato controllato. Su macOS, concedi a Terminale (o all'app da cui hai avviato questo strumento) Accesso completo al disco in Impostazioni di Sistema > Privacy e sicurezza, poi ripeti l'analisi. Sugli altri sistemi, ripeti l'analisi con un utente che possa leggerle.
 finding.network.title = Le unità di rete non sono state analizzate
-finding.network.detail = L'analisi del computer salta le unità di rete e i file system remoti montati, perché leggerli è lento e un'unità scollegata può bloccare l'analisi. Se NIKKE è installato su una di queste unità, analizzala con "Analizza una cartella..." o nikke-check --cli <cartella>.
+finding.network.detail = L'analisi del computer salta le unità di rete e i file system remoti montati, perché leggerli è lento e un'unità scollegata può bloccare l'analisi. Se NIKKE è installato su una di queste unità, analizzala con "Analizza una cartella..." o nikke-check {cli} <cartella>.
 finding.log_server.title = {file} cita il server dell'agente
 finding.log_server.detail = {file} cita analytics.insightjs.com o insight.bundle. Quel server invia l'agente, quindi il launcher è arrivato almeno a richiederlo.
 finding.log_mention.title = {file} menziona insightjs
@@ -439,6 +471,17 @@ finding.launcher_running.title = Il launcher di NIKKE è in esecuzione ora
 finding.launcher_running.detail = Chiudi subito il launcher (termina il processo se non si chiude) e scollega il computer dalla rete. Finché è in esecuzione, l'attaccante può inviare comandi a questo computer.
 finding.launcher_running_clean.title = Il launcher di NIKKE è in esecuzione
 finding.launcher_running_clean.detail = Il launcher è in esecuzione ora e nulla in questa analisi indica la presenza dell'agente. È riportato a titolo informativo.
+# The launcher file of the December check.
+finding.file_fine.title = redirecturl.ini è a posto
+finding.file_fine.detail = Il file è presente e contiene la riga con www.nikkelauncher.com. Non modificarlo.
+finding.file_missing.title = redirecturl.ini manca
+finding.file_empty.title = redirecturl.ini è vuoto
+finding.file_changed.title = redirecturl.ini non contiene la riga prevista
+finding.file_bad.detail = Non aprire il launcher. Reinstallalo dal sito ufficiale, poi ripeti l'analisi.
+finding.file_unreadable.title = Impossibile leggere redirecturl.ini
+finding.file_unreadable.detail = Questo programma non è riuscito a leggere il file. Non aprire il launcher prima di aver controllato il file a mano.
+finding.no_launcher.title = Nessun programma del launcher in questa cartella
+finding.no_launcher.detail = Questa cartella contiene i log del launcher ma non nikke_launcher.exe: qui non c'è nessun launcher da aprire e il file non è stato controllato.
 finding.dll_loaded.title = La DLL di persistenza è caricata ora
 finding.dll_loaded.detail = Questi programmi hanno caricato platform_experience_helper.dll del malware. Windows tiene il file bloccato finché non vengono chiusi, e Chrome lo carica di nuovo al prossimo avvio finché la chiave HKCU è presente. Elimina la chiave del Registro di sistema, riavvia Windows, poi elimina la cartella della DLL.
 
@@ -503,7 +546,7 @@ ui.notice.save_failed_plain = Impossibile salvare il report.
 ui.notice.open_failed = Apertura non riuscita: {error}
 ui.notice.open_failed_plain = Apertura non riuscita.
 # Start screen. The helper's speech bubble comes first.
-ui.home.hint = Ciao, sono MotherSphere. Inizia con "Analizza questo computer". L'analisi legge solo i file: non elimina nulla e non invia nulla in rete.
+ui.home.hint = Ciao, sono MotherSphere. Scegli novembre o dicembre, poi inizia con "Analizza questo computer". L'analisi legge solo i file: non elimina nulla e non invia nulla in rete.
 ui.home.title = Nessuna analisi eseguita
 ui.home.computer = Analisi del computer
 ui.home.quick_windows = Legge i percorsi di installazione che il launcher registra nel Registro di sistema, il tuo profilo utente, i dati del launcher e tutte le cartelle fino a 5 livelli di profondità su ogni unità locale. Di solito richiede pochi secondi.
@@ -513,7 +556,7 @@ ui.home.full = L'analisi completa apre tutte le cartelle di tutte le unità loca
 ui.home.folder = Analisi di una cartella
 ui.home.folder_text = Analizza una cartella e tutto ciò che contiene, inclusi eventuali prefissi Wine al suo interno.
 ui.home.drop = Puoi anche trascinare una cartella su questa finestra.
-ui.home.no_dialog = Se non si apre la finestra per scegliere la cartella, esegui nikke-check --cli <cartella> in un terminale.
+ui.home.no_dialog = Se non si apre la finestra per scegliere la cartella, esegui nikke-check {cli} <cartella> in un terminale.
 # Scan screen.
 ui.scan.title = Analisi in corso: {target}
 ui.scan.elapsed = tempo trascorso
@@ -529,7 +572,7 @@ ui.tile.folders = Cartelle
 ui.tile.locations = Posizioni trovate
 ui.tile.findings = Rilevamenti finora
 ui.failed.windows = L'analisi si è interrotta per un errore interno. Riprova, oppure esegui {command} in PowerShell, dalla cartella che contiene questo programma, per vedere il report.
-ui.failed.other = L'analisi si è interrotta per un errore interno. Riprova, oppure esegui nikke-check --cli per vedere il report in un terminale.
+ui.failed.other = L'analisi si è interrotta per un errore interno. Riprova, oppure esegui nikke-check {cli} per vedere il report in un terminale.
 # Result screen.
 ui.happened.payload_build = Build del payload
 ui.happened.agent_runs = Attività dell'agente nei log
@@ -538,6 +581,7 @@ ui.todo.note = Questi passaggi derivano da ciò che questa analisi ha trovato e 
 # Shown when the window is closed before the What to do tab was opened, on an Infected or Exposed result.
 ui.close.title = Non hai ancora guardato i passaggi
 ui.close.text = I passaggi in "Cosa fare" indicano cosa ripulire e quali password cambiare.
+ui.close.text_december = I passaggi in "Cosa fare" indicano cosa fare prima di riaprire il launcher.
 ui.close.anyway = Chiudi comunque
 ui.tile.critical = Critici
 ui.tile.warnings = Avvisi

@@ -13,7 +13,7 @@
 # An entry missing from a translation shows the English text.
 
 # Command line: nikke-check --help, and errors printed in the terminal.
-cli.usage = NIKKE Launcher Check: szuka śladów ataku na launcher NIKKE na PC z listopada 2026 r.\nTylko odczyt. Bez dostępu do sieci.\n\nUżycie:\n  nikke-check                  Otwiera okno\n  nikke-check ŚCIEŻKA          Otwiera okno i skanuje ten folder\n  nikke-check --cli            Szybkie skanowanie tego komputera z raportem\n  nikke-check --cli --full     Pełne skanowanie: otwiera każdy folder na każdym\n                               dysku lokalnym\n  nikke-check --cli ŚCIEŻKA... Pełne skanowanie tylko tych folderów, z raportem\n  nikke-check --cli --redact   Zastępuje w raporcie nazwę komputera, nazwy\n                               użytkowników, identyfikatory agenta i folder\n                               domowy (dowolna forma --cli)\n  nikke-check --help           Wyświetla tę pomoc\n\nJęzyk:\n  --lang KOD     Dodaj do dowolnej z powyższych form, aby ustawić język okna\n                 i raportu. Bez tej opcji program używa języka systemu.\n                 KOD: {codes}\n\nKody wyjścia (--cli):\n  0  nie znaleziono śladów\n  1  narażony (tylko ostrzeżenia)\n  2  zainfekowany (ślady krytyczne)\n  3  nie znaleziono instalacji NIKKE ani danych launchera\n  4  nieprawidłowe argumenty lub folder, którego nie można odczytać\n
+cli.usage = NIKKE Launcher Check: szuka śladów ataku na launcher NIKKE na PC z listopada 2026 r.\nTylko odczyt. Bez dostępu do sieci.\n\nUżycie:\n  nikke-check                  Otwiera okno\n  nikke-check ŚCIEŻKA          Otwiera okno i skanuje ten folder\n  nikke-check --cli            Szybkie skanowanie tego komputera z raportem\n  nikke-check --cli --full     Pełne skanowanie: otwiera każdy folder na każdym\n                               dysku lokalnym\n  nikke-check --cli ŚCIEŻKA... Pełne skanowanie tylko tych folderów, z raportem\n  nikke-check --cli --redact   Zastępuje w raporcie nazwę komputera, nazwy\n                               użytkowników, identyfikatory agenta i folder\n                               domowy (dowolna forma --cli)\n  nikke-check --cli --december Sprawdza zamiast tego problem z grudnia 2026 r.\n                               (dowolna forma --cli)\n  nikke-check --help           Wyświetla tę pomoc\n\nJęzyk:\n  --lang KOD     Dodaj do dowolnej z powyższych form, aby ustawić język okna\n                 i raportu. Bez tej opcji program używa języka systemu.\n                 KOD: {codes}\n\nKody wyjścia (--cli):\n  0  nie znaleziono śladów; z --december: plik jest w porządku\n  1  narażony (tylko ostrzeżenia)\n  2  zainfekowany (ślady krytyczne); z --december: jeszcze nie otwieraj launchera\n  3  nie znaleziono instalacji NIKKE ani danych launchera\n  4  nieprawidłowe argumenty lub folder, którego nie można odczytać\n
 cli.unknown_argument = Nieznany argument: {arg}
 cli.lang_missing = --lang wymaga kodu języka: {codes}
 cli.lang_unknown = Nieznany kod języka: {code}. Użyj jednego z kodów: {codes}
@@ -26,6 +26,13 @@ cli.error_box = Nie udało się otworzyć okna:\n{error}\n\nAby uzyskać raport 
 # Top bar, start screen and report header.
 report.read_only = Tylko odczyt. Bez dostępu do sieci.
 report.about = 27 września 2026 r. cztery pliki w sieci CDN Level Infinite zostały zmienione tak, aby w launcherze NIKKE na PC wczytywał się skrypt z insightjs.com. Najpóźniej od 23 października 2026 r. ten skrypt pobierał agenta zdalnego dostępu (insight.bundle), który może wykonywać polecenia, odczytywać pliki, robić zrzuty ekranu i zbierać dane przeglądarek. Trzy z tych plików wymieniono 3 listopada. Czwarty oczyszczono 28 października, ale niektóre serwery CDN 3 listopada nadal dostarczały jego starą kopię. 4 listopada firma Level Infinite potwierdziła poprawkę. To narzędzie szuka śladów, które skrypt ładujący i agent zostawiają na dysku.
+# The two checks of the start screen: a title, a few words, and the text shown for December.
+# Write nikkelauncher[.]com with the brackets in sentences, so that it never becomes a link.
+incident.november.title = Listopad 2026
+incident.november.subject = Złośliwe oprogramowanie w launcherze
+incident.december.title = Grudzień 2026
+incident.december.subject = Domena nikkelauncher[.]com
+incident.december.about = 24 grudnia 2026 r. ktoś nieznany zarejestrował nikkelauncher[.]com, domenę, z którą launcher na PC łączy się przy uruchamianiu. To sprawdzenie szuka jednego pliku w każdym launcherze NIKKE na tym komputerze, Launcher\\intl_service\\redirecturl.ini, i mówi, czy pliku brakuje albo czy jest pusty. Sprawdza też, czy plik hosts blokuje tę domenę. Nie szuka złośliwego oprogramowania z listopada.
 # What was scanned ("Scan of: ...", "Scanning ...").
 report.scope.computer = ten komputer
 report.scope.quick = ten komputer (szybkie skanowanie)
@@ -40,6 +47,11 @@ verdict.no_traces.title = Nie znaleziono śladów
 verdict.no_traces.summary = W plikach NIKKE, które znalazło to skanowanie, nie wykryto śladów złośliwego skryptu ani agenta.
 verdict.not_found.title = Nie znaleziono NIKKE
 verdict.not_found.summary = W miejscach sprawdzonych przez to skanowanie nie znaleziono instalacji NIKKE ani danych launchera.
+verdict.not_found.summary_december = W miejscach sprawdzonych przez to skanowanie nie znaleziono launchera NIKKE, więc nie można było sprawdzić pliku.
+verdict.file_problem.title = Jeszcze nie otwieraj launchera
+verdict.file_problem.summary = Brakuje pliku redirecturl.ini launchera albo plik jest pusty, zmieniony lub nie można go odczytać. Najpierw wykonaj kroki z karty „Co zrobić”.
+verdict.file_ok.title = Plik jest w porządku
+verdict.file_ok.summary = Plik redirecturl.ini jest na miejscu w każdym launcherze NIKKE znalezionym przez to skanowanie.
 
 # Severity badges of the findings, and the tags of the report ("[CRITICAL]").
 severity.critical = KRYTYCZNE
@@ -60,6 +72,7 @@ group.coverage = Zakres skanowania
 report.caveat.debug_log = Plik debug.log znika, gdy folder NIKKE zostanie usunięty lub gra zostanie zainstalowana ponownie. Sprawdzenie k2f.agent.state w danych launchera od niego nie zależy.
 report.caveat.not_proof = To, że nic nie znaleziono, nie dowodzi, że komputer jest czysty.
 report.caveat.no_logs = Polecenia wykonane przez agenta nie zostawiają logów, więc to narzędzie nie może ustalić, co zrobił atakujący.
+report.caveat.file_versions = Sprawdzenie przygotowano na podstawie launchera w wersjach 0.0.6.904 i 0.0.6.905. Nie wypróbowano go w systemie Windows ani z wersją Google Play Games.
 
 # Protection: the hosts file, in Details and in the report.
 hosts.blocked = zablokowana
@@ -167,6 +180,10 @@ answer.protected.question = Czy masz ochronę na przyszłość?
 answer.protected.not_checked = Nie sprawdzono pliku hosts.
 answer.protected.domain = {domain}: {state} (plik hosts).
 answer.protected.ip = Plik hosts nie może blokować adresów IP, a to skanowanie nie może sprawdzić zapory. Zablokuj 89.127.233.127 i 89.126.250.172 w zaporze lub routerze.
+# The answers of the December check.
+answer.file.question = Czy plik launchera jest na miejscu?
+answer.file.not_november = To sprawdzenie nie szuka złośliwego oprogramowania. Aby sprawdzić atak z listopada, wybierz Listopad 2026 na ekranie startowym.
+answer.blocked.question = Czy domena jest zablokowana na tym komputerze?
 
 # The agent runs found in the logs, one line each: "{time}: {what}".
 run.line = {time}: {what}
@@ -204,11 +221,11 @@ common.files_other = {n} plikach
 # "What to do": the steps. Each title is followed by its texts.
 step.scan_folder.title = Przeskanuj folder, w którym zainstalowano NIKKE
 step.scan_folder.windows = Jeśli NIKKE znajduje się w miejscu, którego to skanowanie nie sprawdziło, na przykład na innym dysku, przeskanuj ten folder przyciskiem „Skanuj folder...”. Możesz go też przeskanować poniższym poleceniem, uruchomionym w PowerShell z folderu, w którym jest ten program. W miejsce D:\\Games\\NIKKE wpisz swój folder NIKKE.
-step.scan_folder.other = Jeśli NIKKE znajduje się w miejscu, którego to skanowanie nie sprawdziło, na przykład na innym dysku, przeskanuj ten folder: przyciskiem „Skanuj folder...” w oknie albo poleceniem nikke-check --cli <folder> w terminalu.
+step.scan_folder.other = Jeśli NIKKE znajduje się w miejscu, którego to skanowanie nie sprawdziło, na przykład na innym dysku, przeskanuj ten folder: przyciskiem „Skanuj folder...” w oknie albo poleceniem nikke-check {cli} <folder> w terminalu.
 step.full_scan.title = Uruchom pełne skanowanie
 step.full_scan.intro = To było szybkie skanowanie, które otwiera foldery tylko do {depth} poziomów w głąb. Jeśli nie wiesz, gdzie jest NIKKE, albo starsza kopia może leżeć głębiej, pełne skanowanie otworzy każdy folder na każdym dysku lokalnym. Na dużych dyskach może to długo potrwać.
 step.full_scan.powershell = W PowerShell, w folderze, w którym jest ten program:
-step.full_scan.terminal = W terminalu: nikke-check --cli --full
+step.full_scan.terminal = W terminalu: nikke-check {cli} --full
 step.close.title_launcher = Zamknij launcher
 step.close.title_programs = Zamknij programy, w których działa złośliwe oprogramowanie
 step.close.launcher = Launcher NIKKE jest uruchomiony. Dopóki działa, atakujący może wysyłać polecenia do tego komputera. Zamknij go teraz i odłącz ten komputer od sieci.
@@ -273,6 +290,7 @@ step.password.secret = Unieważnij i wymień: {what}, {path}.
 step.password.other = Każde inne hasło, token API, klucz SSH lub portfel przechowywany na tym komputerze.
 step.password.wine = W Wine agent mógł odczytać cały twój folder domowy przez dysk Z: oraz zmienne środowiskowe procesu launchera, nie tylko prefiks Wine.
 step.block.title_domains = Zablokuj domeny
+step.block.title_december = Zablokuj nikkelauncher[.]com
 step.block.title_ips = Zablokuj adresy IP atakującego
 step.block.all_blocked = Plik hosts blokuje wszystkie trzy domeny.
 step.block.notepad = Otwórz menu Start, wpisz Notatnik, kliknij go prawym przyciskiem myszy i wybierz „Uruchom jako administrator”. W Notatniku wybierz Plik > Otwórz, wklej poniższą ścieżkę pliku hosts w pole Nazwa pliku i naciśnij Enter.
@@ -281,6 +299,7 @@ step.block.tee = Uruchom w terminalu to polecenie. Dopisze ono te wiersze do /et
 # Follows the text above, outside macOS.
 step.block.deck = Na urządzeniu Steam Deck, jeśli hasło nie jest jeszcze ustawione, najpierw ustaw je poleceniem passwd.
 step.block.scan_again = Potem przeskanuj ponownie: sekcja Ochrona na karcie Szczegóły pokaże wtedy każdą domenę jako zablokowaną.
+step.block.tested = W teście na Linuksie z Wine strona logowania launchera z tymi wierszami nadal otwierała się normalnie. Aby cofnąć blokadę, usuń je.
 step.block.ips = Plik hosts nie może blokować adresów IP. Zablokuj 89.127.233.127 i 89.126.250.172 w zaporze lub routerze.
 step.block.firewall = Aby dodać regułę zapory systemu Windows, kliknij prawym przyciskiem myszy przycisk Start, wybierz Terminal (Administrator) lub Windows PowerShell (Administrator) i uruchom:
 step.block.macos = W systemie macOS zablokuj je w ustawieniach routera.
@@ -294,11 +313,23 @@ step.wait.fixed = 4 listopada 2026 r. firma Level Infinite potwierdziła poprawk
 step.wait.evidence = Aby zachować dowody, najpierw wykonaj sprawdzenia albo przed usunięciem skopiuj ten folder w inne miejsce.
 step.wait.keep_blocked = Pozostaw domeny i adresy IP zablokowane: wciąż nie wiadomo, jak atakujący uzyskał prawo zapisu w sieci CDN.
 step.wait.reinstall = Agent mógł wykonać dowolne polecenie, dlatego ponowna instalacja systemu operacyjnego to najbezpieczniejszy sposób, by mieć pewność, że ten komputer jest czysty.
+# The steps of the December check.
+step.keep_closed.title = Zostaw launcher zamknięty
+step.keep_closed.text = Nie otwieraj launchera, dopóki nie wykonasz poniższych kroków. Jeśli jest otwarty, zamknij go. Upewnij się, że nikke_launcher.exe i tbs_browser.exe już nie działają.
+step.by_hand.title = Sprawdź plik ręcznie
+step.by_hand.text = Program nie mógł odczytać pliku. Otwórz go w edytorze tekstu, na przykład w Notatniku. Jeśli widzisz wiersz z www.nikkelauncher.com, plik jest w porządku: zamknij go bez wprowadzania zmian. Jeśli pliku nie ma albo jest pusty, zainstaluj launcher ponownie z oficjalnej strony.
+step.reinstall.title = Zainstaluj launcher ponownie
+step.reinstall.text = Pobierz instalator tylko z oficjalnej strony NIKKE. Nie edytuj pliku i nie przyjmuj jego kopii od nikogo.
+step.check_again.title = Przeskanuj ponownie, zanim otworzysz launcher
+step.check_again.text = Nie sprawdziliśmy w systemie Windows, czy ponowna instalacja przywraca ten plik. Otwórz launcher dopiero wtedy, gdy nowe skanowanie pokaże, że plik jest w porządku.
+step.blank.title = Jeśli launcher otwiera się z pustym oknem
+step.blank.text = Od razu go zamknij. Nie czekaj, nic nie klikaj i nic nie wpisuj, a przed otwarciem przeskanuj ponownie. Puste okno może mieć inne przyczyny i nie oznacza, że ten komputer jest zainfekowany.
 
 # Details: the groups of findings.
 section.proof = Dowody uruchomienia złośliwego oprogramowania
 section.cleanup = Elementy do usunięcia
 section.signs = Oznaki narażenia
+section.launcher_file = Plik launchera
 section.info = Informacje
 section.coverage = Czego to skanowanie nie mogło sprawdzić
 
@@ -317,6 +348,7 @@ meaning.legacy_dll = Wcześniejsza wersja agenta umieszczała tu swój plik DLL.
 meaning.dll_loaded = W tych programach działa teraz plik DLL złośliwego oprogramowania. Pozostaje wczytany, dopóki programy się nie zakończą lub system Windows nie zostanie uruchomiony ponownie.
 meaning.temp_file = Agent zapisał te pliki, gdy zbierał dane logowania z przeglądarek lub robił zrzuty ekranu.
 meaning.launcher_running = Dopóki launcher działa, atakujący może wysyłać mu polecenia.
+meaning.launcher_file = Bez tego pliku launcher traci ważną ochronę.
 meaning.coverage = Części tego skanowania nie udało się wykonać. Tekst powyżej mówi, co zrobić.
 meaning.info = Informacja pomocnicza. Nie zmienia wyniku.
 
@@ -365,13 +397,13 @@ secret.ssh = Klucz prywatny SSH
 finding.no_install.title = Nie znaleziono folderu instalacji NIKKE
 finding.no_install.detail = Znaleziono dane launchera, ale nie folder instalacji, więc nie sprawdzono pliku debug.log ani logów pobierania. Jeśli wiesz, gdzie zainstalowano NIKKE, przeskanuj ten folder: przyciskiem „Skanuj folder...” w oknie albo poleceniem nikke-check --cli <folder>.
 finding.quick_scan.title = To było szybkie skanowanie
-finding.quick_scan.detail_windows = Odczytało ścieżki instalacji, które launcher zapisuje w rejestrze, dane launchera i wszystkie foldery do {depth} poziomów poniżej katalogu głównego każdego dysku lokalnego. Folder NIKKE położony głębiej niż na {depth}. poziomie, którego ścieżki launcher już nie przechowuje, znajdzie tylko pełne skanowanie („Pełne skanowanie” w oknie albo nikke-check --cli --full) lub „Skanuj folder...”.
-finding.quick_scan.detail_macos = Odczytało typowe foldery prefiksów Wine, zapisane w nich ścieżki instalacji i wszystkie foldery do {depth} poziomów poniżej /. Folder NIKKE położony głębiej niż na {depth}. poziomie, którego ścieżki launcher już nie przechowuje, znajdzie tylko pełne skanowanie („Pełne skanowanie” w oknie albo nikke-check --cli --full) lub „Skanuj folder...”.
-finding.quick_scan.detail_linux = Odczytało typowe foldery prefiksów Wine, zapisane w nich ścieżki instalacji i wszystkie foldery do {depth} poziomów poniżej /, twojego folderu domowego i każdego dysku w /mnt, /media i /run/media. Folder NIKKE położony głębiej niż na {depth}. poziomie, którego ścieżki launcher już nie przechowuje, znajdzie tylko pełne skanowanie („Pełne skanowanie” w oknie albo nikke-check --cli --full) lub „Skanuj folder...”.
+finding.quick_scan.detail_windows = Odczytało ścieżki instalacji, które launcher zapisuje w rejestrze, dane launchera i wszystkie foldery do {depth} poziomów poniżej katalogu głównego każdego dysku lokalnego. Folder NIKKE położony głębiej niż na {depth}. poziomie, którego ścieżki launcher już nie przechowuje, znajdzie tylko pełne skanowanie („Pełne skanowanie” w oknie albo nikke-check {cli} --full) lub „Skanuj folder...”.
+finding.quick_scan.detail_macos = Odczytało typowe foldery prefiksów Wine, zapisane w nich ścieżki instalacji i wszystkie foldery do {depth} poziomów poniżej /. Folder NIKKE położony głębiej niż na {depth}. poziomie, którego ścieżki launcher już nie przechowuje, znajdzie tylko pełne skanowanie („Pełne skanowanie” w oknie albo nikke-check {cli} --full) lub „Skanuj folder...”.
+finding.quick_scan.detail_linux = Odczytało typowe foldery prefiksów Wine, zapisane w nich ścieżki instalacji i wszystkie foldery do {depth} poziomów poniżej /, twojego folderu domowego i każdego dysku w /mnt, /media i /run/media. Folder NIKKE położony głębiej niż na {depth}. poziomie, którego ścieżki launcher już nie przechowuje, znajdzie tylko pełne skanowanie („Pełne skanowanie” w oknie albo nikke-check {cli} --full) lub „Skanuj folder...”.
 finding.unreadable.title = Nie udało się odczytać niektórych folderów
 finding.unreadable.detail = Skanowanie nie miało uprawnień do otwarcia tych folderów, więc niczego w nich nie sprawdzono. W systemie macOS przyznaj aplikacji Terminal (lub aplikacji, z której uruchomiono to narzędzie) Pełny dostęp do dysku w Ustawieniach systemowych > Prywatność i ochrona, a potem przeskanuj ponownie. W innych systemach przeskanuj ponownie jako użytkownik, który może je odczytać.
 finding.network.title = Dyski sieciowe nie zostały przeskanowane
-finding.network.detail = Skanowanie komputera pomija dyski sieciowe i zdalne punkty montowania, bo ich odczyt jest powolny, a odłączony dysk może zatrzymać skanowanie. Jeśli NIKKE znajduje się na takim dysku, przeskanuj go przyciskiem „Skanuj folder...” albo poleceniem nikke-check --cli <folder>.
+finding.network.detail = Skanowanie komputera pomija dyski sieciowe i zdalne punkty montowania, bo ich odczyt jest powolny, a odłączony dysk może zatrzymać skanowanie. Jeśli NIKKE znajduje się na takim dysku, przeskanuj go przyciskiem „Skanuj folder...” albo poleceniem nikke-check {cli} <folder>.
 finding.log_server.title = W pliku {file} pojawia się serwer agenta
 finding.log_server.detail = Plik {file} zawiera analytics.insightjs.com lub insight.bundle. Ten serwer wysyła agenta, więc launcher co najmniej poprosił o agenta.
 finding.log_mention.title = W pliku {file} pojawia się insightjs
@@ -439,6 +471,17 @@ finding.launcher_running.title = Launcher NIKKE jest teraz uruchomiony
 finding.launcher_running.detail = Natychmiast zamknij launcher (zakończ proces, jeśli się nie zamyka) i odłącz komputer od sieci. Dopóki działa, atakujący może wysyłać polecenia do tego komputera.
 finding.launcher_running_clean.title = Launcher NIKKE jest uruchomiony
 finding.launcher_running_clean.detail = Launcher działa w tej chwili, ale nic w tym skanowaniu nie wskazuje na agenta. Podano to tylko dla informacji.
+# The launcher file of the December check.
+finding.file_fine.title = redirecturl.ini jest w porządku
+finding.file_fine.detail = Plik jest na miejscu i zawiera wiersz z www.nikkelauncher.com. Nie zmieniaj go.
+finding.file_missing.title = Brakuje pliku redirecturl.ini
+finding.file_empty.title = Plik redirecturl.ini jest pusty
+finding.file_changed.title = Plik redirecturl.ini nie zawiera oczekiwanego wiersza
+finding.file_bad.detail = Nie otwieraj launchera. Zainstaluj go ponownie z oficjalnej strony, a potem przeskanuj ponownie.
+finding.file_unreadable.title = Nie można odczytać pliku redirecturl.ini
+finding.file_unreadable.detail = Program nie mógł odczytać pliku. Nie otwieraj launchera, dopóki nie sprawdzisz pliku ręcznie.
+finding.no_launcher.title = Brak programu launchera w tym folderze
+finding.no_launcher.detail = Ten folder zawiera logi launchera, ale nie ma w nim nikke_launcher.exe. Nie ma tu launchera do otwarcia, więc plik nie został sprawdzony.
 finding.dll_loaded.title = Plik DLL złośliwego oprogramowania jest teraz wczytany
 finding.dll_loaded.detail = Te programy mają wczytany plik platform_experience_helper.dll złośliwego oprogramowania. Windows blokuje ten plik, dopóki się nie zakończą, a Chrome wczyta go ponownie przy następnym uruchomieniu, jeśli klucz HKCU nadal będzie istniał. Usuń klucz rejestru, uruchom ponownie Windows, a potem usuń folder pliku DLL.
 
@@ -503,7 +546,7 @@ ui.notice.save_failed_plain = Nie udało się zapisać raportu.
 ui.notice.open_failed = Nie udało się otworzyć: {error}
 ui.notice.open_failed_plain = Nie udało się otworzyć.
 # Start screen. The helper's speech bubble comes first.
-ui.home.hint = Cześć, jestem MotherSphere. Zacznij od „Skanuj ten komputer”. Program tylko odczytuje pliki: niczego nie usuwa i niczego nie wysyła przez sieć.
+ui.home.hint = Cześć, jestem MotherSphere. Wybierz listopad lub grudzień, a potem zacznij od „Skanuj ten komputer”. Program tylko odczytuje pliki: niczego nie usuwa i niczego nie wysyła przez sieć.
 ui.home.title = Jeszcze nie przeskanowano
 ui.home.computer = Skanowanie komputera
 ui.home.quick_windows = Odczytuje ścieżki instalacji, które launcher zapisuje w rejestrze, twój profil użytkownika, dane launchera i wszystkie foldery do 5 poziomów w głąb na każdym dysku lokalnym. Zwykle kończy się w kilka sekund.
@@ -513,7 +556,7 @@ ui.home.full = Pełne skanowanie otwiera każdy folder na każdym dysku lokalnym
 ui.home.folder = Skanowanie folderu
 ui.home.folder_text = Skanuje jeden folder i całą jego zawartość, w tym znajdujące się w nim prefiksy Wine.
 ui.home.drop = Możesz też upuścić folder na to okno.
-ui.home.no_dialog = Jeśli okno wyboru folderu się nie otworzy, uruchom w terminalu nikke-check --cli <folder>.
+ui.home.no_dialog = Jeśli okno wyboru folderu się nie otworzy, uruchom w terminalu nikke-check {cli} <folder>.
 # Scan screen.
 ui.scan.title = Skanowanie: {target}
 ui.scan.elapsed = upłynęło
@@ -529,7 +572,7 @@ ui.tile.folders = Foldery
 ui.tile.locations = Znalezione lokalizacje
 ui.tile.findings = Dotychczasowe wykrycia
 ui.failed.windows = Skanowanie zatrzymało się z powodu błędu wewnętrznego. Spróbuj ponownie albo uruchom {command} w PowerShell, w folderze, w którym jest ten program, aby zobaczyć raport.
-ui.failed.other = Skanowanie zatrzymało się z powodu błędu wewnętrznego. Spróbuj ponownie albo uruchom nikke-check --cli, aby zobaczyć raport w terminalu.
+ui.failed.other = Skanowanie zatrzymało się z powodu błędu wewnętrznego. Spróbuj ponownie albo uruchom nikke-check {cli}, aby zobaczyć raport w terminalu.
 # Result screen.
 ui.happened.payload_build = Wersja pliku agenta
 ui.happened.agent_runs = Uruchomienia agenta w logach
@@ -538,6 +581,7 @@ ui.todo.note = Te kroki wynikają z tego, co znalazło to skanowanie, i są uło
 # Shown when the window is closed before the What to do tab was opened, on an Infected or Exposed result.
 ui.close.title = Kroki nie zostały jeszcze przejrzane
 ui.close.text = Kroki na karcie „Co zrobić” mówią, co usunąć i które hasła zmienić.
+ui.close.text_december = Kroki na karcie „Co zrobić” mówią, co zrobić, zanim ponownie otworzysz launcher.
 ui.close.anyway = Zamknij mimo to
 ui.tile.critical = Krytyczne
 ui.tile.warnings = Ostrzeżenia

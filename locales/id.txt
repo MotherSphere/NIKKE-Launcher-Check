@@ -13,7 +13,7 @@
 # An entry missing from a translation shows the English text.
 
 # Command line: nikke-check --help, and errors printed in the terminal.
-cli.usage = NIKKE Launcher Check: mencari jejak peretasan launcher NIKKE untuk PC pada November 2026.\nHanya baca. Tanpa akses jaringan.\n\nPenggunaan:\n  nikke-check                  Buka jendela\n  nikke-check JALUR            Buka jendela dan pindai folder ini\n  nikke-check --cli            Pindai cepat komputer ini dan cetak laporan\n  nikke-check --cli --full     Pemindaian penuh: buka semua folder di semua drive lokal\n  nikke-check --cli JALUR...   Pindai penuh folder ini saja, lalu cetak laporan\n  nikke-check --cli --redact   Ganti nama komputer, nama pengguna, ID agen, dan\n                               folder home di laporan (untuk semua bentuk --cli)\n  nikke-check --help           Tampilkan bantuan ini\n\nBahasa:\n  --lang KODE    Tambahkan ke perintah mana pun di atas untuk memilih bahasa\n                 jendela dan laporan. Tanpa opsi ini, program memakai bahasa\n                 sistem operasi.\n                 KODE: {codes}\n\nKode keluar (--cli):\n  0  tidak ada jejak ditemukan\n  1  terpapar (hanya peringatan)\n  2  terinfeksi (jejak kritis)\n  3  instalasi NIKKE atau data launcher tidak ditemukan\n  4  argumen tidak valid, atau folder yang tidak dapat dibaca\n
+cli.usage = NIKKE Launcher Check: mencari jejak peretasan launcher NIKKE untuk PC pada November 2026.\nHanya baca. Tanpa akses jaringan.\n\nPenggunaan:\n  nikke-check                  Buka jendela\n  nikke-check JALUR            Buka jendela dan pindai folder ini\n  nikke-check --cli            Pindai cepat komputer ini dan cetak laporan\n  nikke-check --cli --full     Pemindaian penuh: buka semua folder di semua drive lokal\n  nikke-check --cli JALUR...   Pindai penuh folder ini saja, lalu cetak laporan\n  nikke-check --cli --redact   Ganti nama komputer, nama pengguna, ID agen, dan\n                               folder home di laporan (untuk semua bentuk --cli)\n  nikke-check --cli --december Periksa masalah Desember 2026 sebagai gantinya\n                               (untuk semua bentuk --cli)\n  nikke-check --help           Tampilkan bantuan ini\n\nBahasa:\n  --lang KODE    Tambahkan ke perintah mana pun di atas untuk memilih bahasa\n                 jendela dan laporan. Tanpa opsi ini, program memakai bahasa\n                 sistem operasi.\n                 KODE: {codes}\n\nKode keluar (--cli):\n  0  tidak ada jejak ditemukan; dengan --december: file tidak bermasalah\n  1  terpapar (hanya peringatan)\n  2  terinfeksi (jejak kritis); dengan --december: jangan buka launcher dulu\n  3  instalasi NIKKE atau data launcher tidak ditemukan\n  4  argumen tidak valid, atau folder yang tidak dapat dibaca\n
 cli.unknown_argument = Argumen tidak dikenal: {arg}
 cli.lang_missing = --lang memerlukan kode bahasa: {codes}
 cli.lang_unknown = Kode bahasa tidak dikenal: {code}. Gunakan salah satu dari: {codes}
@@ -26,6 +26,13 @@ cli.error_box = Jendela tidak dapat dibuka:\n{error}\n\nUntuk mendapatkan lapora
 # Top bar, start screen and report header.
 report.read_only = Hanya baca. Tanpa akses jaringan.
 report.about = Pada 27 September 2026, empat file di CDN Level Infinite diubah agar memuat skrip dari insightjs.com di dalam launcher NIKKE untuk PC. Paling lambat mulai 23 Oktober 2026, skrip itu mengunduh agen akses jarak jauh (insight.bundle) yang dapat menjalankan perintah, membaca file, mengambil tangkapan layar, dan mengumpulkan data browser. Tiga file di antaranya diganti pada 3 November. File keempat dibersihkan pada 28 Oktober, tetapi beberapa server CDN masih mengirimkan salinan lamanya pada 3 November. Level Infinite mengonfirmasi perbaikan pada 4 November. Alat ini mencari jejak yang ditinggalkan loader dan agen di disk.
+# The two checks of the start screen: a title, a few words, and the text shown for December.
+# Write nikkelauncher[.]com with the brackets in sentences, so that it never becomes a link.
+incident.november.title = November 2026
+incident.november.subject = Malware di launcher
+incident.december.title = Desember 2026
+incident.december.subject = Domain nikkelauncher[.]com
+incident.december.about = Pada 24 Desember 2026, seseorang yang tidak dikenal mendaftarkan nikkelauncher[.]com, domain yang dihubungi launcher PC saat mulai berjalan. Pemeriksaan ini mencari satu file di setiap launcher NIKKE di komputer ini, Launcher\\intl_service\\redirecturl.ini, dan memberi tahu Anda jika file itu tidak ada atau kosong. Pemeriksaan ini juga melihat apakah file hosts Anda memblokir domain tersebut. Malware bulan November tidak dicari.
 # What was scanned ("Scan of: ...", "Scanning ...").
 report.scope.computer = komputer ini
 report.scope.quick = komputer ini (pemindaian cepat)
@@ -40,6 +47,11 @@ verdict.no_traces.title = Tidak ada jejak ditemukan
 verdict.no_traces.summary = Tidak ditemukan jejak skrip berbahaya atau agen di file NIKKE yang ditemukan pemindaian ini.
 verdict.not_found.title = NIKKE tidak ditemukan
 verdict.not_found.summary = Tidak ditemukan instalasi NIKKE atau data launcher di lokasi yang diperiksa pemindaian ini.
+verdict.not_found.summary_december = Tidak ada launcher NIKKE di tempat yang diperiksa pemindaian ini, jadi file tidak dapat diperiksa.
+verdict.file_problem.title = Jangan buka launcher dulu
+verdict.file_problem.summary = File redirecturl.ini milik launcher tidak ada, kosong, berubah, atau tidak dapat dibaca. Lakukan dulu langkah-langkah di "Yang harus dilakukan".
+verdict.file_ok.title = File tidak bermasalah
+verdict.file_ok.summary = File redirecturl.ini ada di setiap launcher NIKKE yang ditemukan pemindaian ini.
 
 # Severity badges of the findings, and the tags of the report ("[CRITICAL]").
 severity.critical = KRITIS
@@ -60,6 +72,7 @@ group.coverage = Cakupan pemindaian
 report.caveat.debug_log = debug.log hilang jika folder NIKKE dihapus atau diinstal ulang. Pemeriksaan k2f.agent.state di data launcher tidak bergantung pada file itu.
 report.caveat.not_proof = Tidak menemukan apa pun bukan bukti bahwa komputer ini bersih.
 report.caveat.no_logs = Perintah yang dijalankan agen tidak meninggalkan log, jadi alat ini tidak dapat mengetahui apa yang dilakukan penyerang.
+report.caveat.file_versions = Pemeriksaan ini dibuat berdasarkan launcher versi 0.0.6.904 dan 0.0.6.905. Pemeriksaan ini belum dicoba di Windows maupun pada versi Google Play Games.
 
 # Protection: the hosts file, in Details and in the report.
 hosts.blocked = diblokir
@@ -167,6 +180,10 @@ answer.protected.question = Apakah Anda sudah terlindungi untuk lain kali?
 answer.protected.not_checked = File hosts tidak diperiksa.
 answer.protected.domain = {domain}: {state} di file hosts.
 answer.protected.ip = File hosts tidak dapat memblokir alamat IP, dan pemindaian ini tidak dapat memeriksa firewall. Blokir 89.127.233.127 dan 89.126.250.172 di firewall atau router Anda.
+# The answers of the December check.
+answer.file.question = Apakah file redirecturl.ini milik launcher ada dan berisi baris yang benar?
+answer.file.not_november = Pemeriksaan ini tidak mencari malware. Untuk serangan bulan November, pilih November 2026 di layar awal.
+answer.blocked.question = Apakah domain itu diblokir di komputer ini?
 
 # The agent runs found in the logs, one line each: "{time}: {what}".
 run.line = {time}: {what}
@@ -204,11 +221,11 @@ common.files_other = {n} file
 # "What to do": the steps. Each title is followed by its texts.
 step.scan_folder.title = Pindai folder tempat NIKKE terinstal
 step.scan_folder.windows = Jika NIKKE terinstal di lokasi yang tidak diperiksa pemindaian ini, misalnya di drive lain, pindai folder itu dengan "Pindai folder...". Di PowerShell, dari folder tempat program ini berada, perintah ini juga dapat memindainya. Ganti D:\\Games\\NIKKE dengan folder NIKKE Anda.
-step.scan_folder.other = Jika NIKKE terinstal di lokasi yang tidak diperiksa pemindaian ini, misalnya di drive lain, pindai folder itu: "Pindai folder..." di jendela, atau nikke-check --cli <folder> di terminal.
+step.scan_folder.other = Jika NIKKE terinstal di lokasi yang tidak diperiksa pemindaian ini, misalnya di drive lain, pindai folder itu: "Pindai folder..." di jendela, atau nikke-check {cli} <folder> di terminal.
 step.full_scan.title = Jalankan pemindaian penuh
 step.full_scan.intro = Ini adalah pemindaian cepat, yang hanya membuka folder hingga kedalaman {depth} tingkat. Jika Anda tidak tahu lokasi NIKKE, atau mungkin ada salinan lama di folder yang lebih dalam, pemindaian penuh membuka setiap folder di setiap drive lokal. Pemindaian ini bisa memakan waktu lama pada drive berukuran besar.
 step.full_scan.powershell = Di PowerShell, dari folder tempat program ini berada:
-step.full_scan.terminal = Di terminal: nikke-check --cli --full
+step.full_scan.terminal = Di terminal: nikke-check {cli} --full
 step.close.title_launcher = Tutup launcher
 step.close.title_programs = Tutup program yang menjalankan malware
 step.close.launcher = Launcher NIKKE sedang berjalan. Selama launcher berjalan, penyerang dapat mengirim perintah ke komputer ini. Tutup launcher sekarang dan putuskan koneksi komputer ini dari jaringan.
@@ -273,6 +290,7 @@ step.password.secret = Cabut dan ganti: {what}, {path}.
 step.password.other = Kata sandi, token API, kunci SSH, atau dompet lain yang tersimpan di komputer ini.
 step.password.wine = Di Wine, agen dapat membaca seluruh folder home Anda melalui drive Z:, serta variabel lingkungan proses launcher, bukan hanya prefiks Wine.
 step.block.title_domains = Blokir domain
+step.block.title_december = Blokir nikkelauncher[.]com
 step.block.title_ips = Blokir alamat IP penyerang
 step.block.all_blocked = File hosts Anda memblokir ketiga domain.
 step.block.notepad = Buka menu Mulai, ketik Notepad, klik kanan Notepad, lalu pilih "Jalankan sebagai administrator". Di Notepad, pilih File > Buka, tempel jalur file hosts di bawah ini ke kotak Nama file, lalu tekan Enter.
@@ -281,6 +299,7 @@ step.block.tee = Jalankan perintah ini di terminal. Perintah ini menambahkan bar
 # Follows the text above, outside macOS.
 step.block.deck = Di Steam Deck, atur kata sandi dengan passwd terlebih dahulu jika Anda belum pernah melakukannya.
 step.block.scan_again = Setelah itu, pindai lagi: bagian Perlindungan di Detail akan menampilkan setiap domain sebagai diblokir.
+step.block.tested = Dalam pengujian di Linux dengan Wine, halaman login launcher tetap bisa dibuka seperti biasa dengan baris-baris ini. Untuk membatalkan pemblokiran, hapus baris-baris ini.
 step.block.ips = File hosts tidak dapat memblokir alamat IP. Blokir 89.127.233.127 dan 89.126.250.172 di firewall atau router Anda.
 step.block.firewall = Untuk menambahkan aturan firewall Windows, klik kanan tombol Mulai, pilih Terminal (Admin) atau Windows PowerShell (Admin), lalu jalankan:
 step.block.macos = Di macOS, blokir alamat itu di pengaturan router Anda.
@@ -294,11 +313,23 @@ step.wait.fixed = Level Infinite mengonfirmasi perbaikan pada 4 November 2026. S
 step.wait.evidence = Untuk menyimpan bukti, lakukan pemeriksaan terlebih dahulu, atau salin folder itu ke tempat lain sebelum Anda menghapusnya.
 step.wait.keep_blocked = Tetap blokir domain dan alamat IP tersebut: masih belum diketahui bagaimana penyerang mendapatkan akses tulis ke CDN.
 step.wait.reinstall = Agen dapat menjalankan perintah apa pun, jadi menginstal ulang sistem operasi adalah cara paling aman untuk memastikan komputer ini bersih.
+# The steps of the December check.
+step.keep_closed.title = Biarkan launcher tertutup
+step.keep_closed.text = Jangan buka launcher sebelum langkah-langkah di bawah selesai. Jika sekarang terbuka, tutup. Pastikan nikke_launcher.exe dan tbs_browser.exe tidak lagi berjalan.
+step.by_hand.title = Periksa file secara manual
+step.by_hand.text = Program ini tidak dapat membaca file tersebut. Buka dengan editor teks seperti Notepad. Jika Anda melihat baris dengan www.nikkelauncher.com, file ini tidak bermasalah: tutup tanpa mengubah apa pun. Jika file tidak ada atau kosong, pasang ulang launcher dari situs resmi.
+step.reinstall.title = Pasang ulang launcher
+step.reinstall.text = Unduh penginstal hanya dari situs resmi NIKKE. Jangan mengedit file ini, dan jangan menerima salinannya dari siapa pun.
+step.check_again.title = Pindai lagi sebelum membuka launcher
+step.check_again.text = Kami belum menguji di Windows apakah pemasangan ulang mengembalikan file ini. Buka launcher hanya jika pemindaian baru menyatakan file tidak bermasalah.
+step.blank.title = Jika launcher terbuka dengan jendela kosong
+step.blank.text = Segera tutup. Jangan menunggu, mengeklik, atau mengetik apa pun, dan pindai lagi sebelum membukanya. Jendela kosong bisa punya penyebab lain dan tidak berarti komputer ini terinfeksi.
 
 # Details: the groups of findings.
 section.proof = Bukti malware sudah berjalan
 section.cleanup = Yang perlu dibersihkan
 section.signs = Tanda terpapar
+section.launcher_file = File launcher
 section.info = Informasi
 section.coverage = Yang tidak dapat diperiksa pemindaian ini
 
@@ -317,6 +348,7 @@ meaning.legacy_dll = Versi agen yang lebih lama menaruh DLL-nya di sini.
 meaning.dll_loaded = Program-program ini sedang menjalankan DLL malware. Windows tetap memuatnya sampai program ditutup atau Windows dimulai ulang.
 meaning.temp_file = Agen menulis file ini saat mengumpulkan kredensial browser atau tangkapan layar.
 meaning.launcher_running = Selama launcher berjalan, penyerang dapat mengirim perintah kepadanya.
+meaning.launcher_file = Tanpa file ini, launcher kehilangan perlindungan penting.
 meaning.coverage = Sebagian pemindaian ini tidak dapat dilakukan. Teks di atas menjelaskan apa yang harus dilakukan.
 meaning.info = Hanya konteks. Tidak mengubah kesimpulan.
 
@@ -365,13 +397,13 @@ secret.ssh = Kunci privat SSH
 finding.no_install.title = Folder instalasi NIKKE tidak ditemukan
 finding.no_install.detail = Data launcher ditemukan, tetapi folder instalasinya tidak, jadi debug.log dan log unduhan tidak diperiksa. Jika Anda tahu lokasi instalasi NIKKE, pindai folder itu: "Pindai folder..." di jendela, atau nikke-check --cli <folder>.
 finding.quick_scan.title = Ini adalah pemindaian cepat
-finding.quick_scan.detail_windows = Pemindaian ini membaca jalur instalasi yang dicatat launcher di registri, data launcher, dan setiap folder hingga {depth} tingkat di bawah root setiap drive lokal. Folder NIKKE yang lebih dalam dari {depth} tingkat dan tidak lagi dicatat launcher hanya dapat ditemukan dengan pemindaian penuh ("Pemindaian penuh" di jendela, atau nikke-check --cli --full) atau dengan "Pindai folder...".
-finding.quick_scan.detail_macos = Pemindaian ini membaca folder prefiks Wine yang umum, jalur instalasi yang dicatat prefiks tersebut, dan setiap folder hingga {depth} tingkat di bawah /. Folder NIKKE yang lebih dalam dari {depth} tingkat dan tidak lagi dicatat launcher hanya dapat ditemukan dengan pemindaian penuh ("Pemindaian penuh" di jendela, atau nikke-check --cli --full) atau dengan "Pindai folder...".
-finding.quick_scan.detail_linux = Pemindaian ini membaca folder prefiks Wine yang umum, jalur instalasi yang dicatat prefiks tersebut, dan setiap folder hingga {depth} tingkat di bawah /, folder home Anda, serta setiap drive di /mnt, /media, dan /run/media. Folder NIKKE yang lebih dalam dari {depth} tingkat dan tidak lagi dicatat launcher hanya dapat ditemukan dengan pemindaian penuh ("Pemindaian penuh" di jendela, atau nikke-check --cli --full) atau dengan "Pindai folder...".
+finding.quick_scan.detail_windows = Pemindaian ini membaca jalur instalasi yang dicatat launcher di registri, data launcher, dan setiap folder hingga {depth} tingkat di bawah root setiap drive lokal. Folder NIKKE yang lebih dalam dari {depth} tingkat dan tidak lagi dicatat launcher hanya dapat ditemukan dengan pemindaian penuh ("Pemindaian penuh" di jendela, atau nikke-check {cli} --full) atau dengan "Pindai folder...".
+finding.quick_scan.detail_macos = Pemindaian ini membaca folder prefiks Wine yang umum, jalur instalasi yang dicatat prefiks tersebut, dan setiap folder hingga {depth} tingkat di bawah /. Folder NIKKE yang lebih dalam dari {depth} tingkat dan tidak lagi dicatat launcher hanya dapat ditemukan dengan pemindaian penuh ("Pemindaian penuh" di jendela, atau nikke-check {cli} --full) atau dengan "Pindai folder...".
+finding.quick_scan.detail_linux = Pemindaian ini membaca folder prefiks Wine yang umum, jalur instalasi yang dicatat prefiks tersebut, dan setiap folder hingga {depth} tingkat di bawah /, folder home Anda, serta setiap drive di /mnt, /media, dan /run/media. Folder NIKKE yang lebih dalam dari {depth} tingkat dan tidak lagi dicatat launcher hanya dapat ditemukan dengan pemindaian penuh ("Pemindaian penuh" di jendela, atau nikke-check {cli} --full) atau dengan "Pindai folder...".
 finding.unreadable.title = Beberapa folder tidak dapat dibaca
 finding.unreadable.detail = Pemindaian tidak diizinkan membuka folder ini, jadi isinya tidak diperiksa. Di macOS, berikan Akses Disk Penuh kepada Terminal (atau aplikasi yang Anda gunakan untuk menjalankan alat ini) di Pengaturan Sistem > Privasi & Keamanan, lalu pindai lagi. Di sistem lain, pindai lagi sebagai pengguna yang dapat membacanya.
 finding.network.title = Drive jaringan tidak dipindai
-finding.network.detail = Pemindaian komputer melewati drive jaringan dan mount jarak jauh, karena membacanya lambat dan drive yang terputus dapat menghentikan pemindaian. Jika NIKKE terinstal di salah satunya, pindai drive itu dengan "Pindai folder..." atau nikke-check --cli <folder>.
+finding.network.detail = Pemindaian komputer melewati drive jaringan dan mount jarak jauh, karena membacanya lambat dan drive yang terputus dapat menghentikan pemindaian. Jika NIKKE terinstal di salah satunya, pindai drive itu dengan "Pindai folder..." atau nikke-check {cli} <folder>.
 finding.log_server.title = {file} menyebut server agen
 finding.log_server.detail = {file} menyebut analytics.insightjs.com atau insight.bundle. Server itu mengirim agen, jadi launcher setidaknya sudah sampai tahap memintanya.
 finding.log_mention.title = {file} menyebut insightjs
@@ -439,6 +471,17 @@ finding.launcher_running.title = Launcher NIKKE sedang berjalan sekarang
 finding.launcher_running.detail = Segera tutup launcher (akhiri prosesnya jika tidak mau tertutup) dan putuskan koneksi dari jaringan. Selama launcher berjalan, penyerang dapat mengirim perintah ke komputer ini.
 finding.launcher_running_clean.title = Launcher NIKKE sedang berjalan
 finding.launcher_running_clean.detail = Launcher sedang berjalan sekarang, dan tidak ada apa pun dalam pemindaian ini yang menunjukkan agen. Temuan ini dicantumkan sebagai informasi.
+# The launcher file of the December check.
+finding.file_fine.title = redirecturl.ini tidak bermasalah
+finding.file_fine.detail = File ini ada dan berisi baris dengan www.nikkelauncher.com. Jangan mengubahnya.
+finding.file_missing.title = redirecturl.ini tidak ada
+finding.file_empty.title = redirecturl.ini kosong
+finding.file_changed.title = redirecturl.ini tidak berisi baris yang seharusnya ada
+finding.file_bad.detail = Jangan buka launcher. Pasang ulang dari situs resmi, lalu pindai lagi.
+finding.file_unreadable.title = redirecturl.ini tidak dapat dibaca
+finding.file_unreadable.detail = Program ini tidak dapat membaca file tersebut. Jangan buka launcher sebelum Anda memeriksa file itu secara manual.
+finding.no_launcher.title = Tidak ada program launcher di folder ini
+finding.no_launcher.detail = Folder ini berisi log launcher tetapi tidak ada nikke_launcher.exe. Tidak ada launcher yang bisa dibuka di sini, jadi file tidak diperiksa.
 finding.dll_loaded.title = DLL persistensi sedang dimuat sekarang
 finding.dll_loaded.detail = Program-program ini memuat platform_experience_helper.dll milik malware. Windows mengunci file itu sampai program ditutup, dan Chrome memuatnya lagi saat dijalankan berikutnya selama kunci HKCU masih ada. Hapus kunci registri, mulai ulang Windows, lalu hapus folder DLL.
 
@@ -503,7 +546,7 @@ ui.notice.save_failed_plain = Tidak dapat menyimpan laporan.
 ui.notice.open_failed = Tidak dapat membukanya: {error}
 ui.notice.open_failed_plain = Tidak dapat membukanya.
 # Start screen. The helper's speech bubble comes first.
-ui.home.hint = Hai, saya MotherSphere. Mulailah dengan "Pindai komputer ini". Alat ini hanya membaca file: tidak menghapus apa pun dan tidak mengirim apa pun melalui jaringan.
+ui.home.hint = Hai, saya MotherSphere. Pilih November atau Desember, lalu mulailah dengan "Pindai komputer ini". Alat ini hanya membaca file: tidak menghapus apa pun dan tidak mengirim apa pun melalui jaringan.
 ui.home.title = Belum dipindai
 ui.home.computer = Pemindaian komputer
 ui.home.quick_windows = Membaca jalur instalasi yang dicatat launcher di registri, profil pengguna Anda, data launcher, serta setiap folder hingga kedalaman 5 tingkat di setiap drive lokal. Biasanya selesai dalam hitungan detik.
@@ -513,7 +556,7 @@ ui.home.full = Pemindaian penuh membuka setiap folder di setiap drive lokal, unt
 ui.home.folder = Pemindaian folder
 ui.home.folder_text = Memindai satu folder beserta seluruh isinya, termasuk prefiks Wine di dalamnya.
 ui.home.drop = Anda juga dapat menyeret folder ke jendela ini.
-ui.home.no_dialog = Jika dialog pemilihan folder tidak terbuka, jalankan nikke-check --cli <folder> di terminal.
+ui.home.no_dialog = Jika dialog pemilihan folder tidak terbuka, jalankan nikke-check {cli} <folder> di terminal.
 # Scan screen.
 ui.scan.title = Memindai {target}
 ui.scan.elapsed = waktu berlalu
@@ -529,7 +572,7 @@ ui.tile.folders = Folder
 ui.tile.locations = Lokasi ditemukan
 ui.tile.findings = Temuan sejauh ini
 ui.failed.windows = Pemindaian berhenti karena kesalahan internal. Coba lagi, atau jalankan {command} di PowerShell, dari folder tempat program ini berada, untuk melihat laporannya.
-ui.failed.other = Pemindaian berhenti karena kesalahan internal. Coba lagi, atau jalankan nikke-check --cli untuk melihat laporan di terminal.
+ui.failed.other = Pemindaian berhenti karena kesalahan internal. Coba lagi, atau jalankan nikke-check {cli} untuk melihat laporan di terminal.
 # Result screen.
 ui.happened.payload_build = Versi file agen
 ui.happened.agent_runs = Aktivitas agen di log
@@ -538,6 +581,7 @@ ui.todo.note = Langkah-langkah ini disusun dari temuan pemindaian ini, sesuai ur
 # Shown when the window is closed before the What to do tab was opened, on an Infected or Exposed result.
 ui.close.title = Anda belum melihat langkah-langkahnya
 ui.close.text = Langkah-langkah di "Yang harus dilakukan" memberi tahu Anda apa yang perlu dibersihkan dan kata sandi mana yang perlu diubah.
+ui.close.text_december = Langkah-langkah di "Yang harus dilakukan" memberi tahu Anda apa yang perlu dilakukan sebelum membuka launcher lagi.
 ui.close.anyway = Tetap tutup
 ui.tile.critical = Kritis
 ui.tile.warnings = Peringatan

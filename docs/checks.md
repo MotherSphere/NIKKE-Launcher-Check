@@ -1,6 +1,8 @@
 # What it checks
 
-The tool checks five kinds of locations: NIKKE installs, launcher data folders, user profiles, Wine prefixes and the launcher's login browser profile. [Where it looks](locations.md) explains how it finds them. Every scan, a folder scan included, also checks the running programs and the hosts file, and on Windows the DLLs that running programs have loaded.
+The tool has two checks. This page describes the November 2026 check first; [the December 2026 check](#the-december-2026-check) has its own section.
+
+The November check reads five kinds of locations: NIKKE installs, launcher data folders, user profiles, Wine prefixes and the launcher's login browser profile. [Where it looks](locations.md) explains how it finds them. Every scan, a folder scan included, also checks the running programs and the hosts file, and on Windows the DLLs that running programs have loaded.
 
 Each finding has one of three severities:
 
@@ -126,7 +128,33 @@ The most severe finding sets the verdict, so a critical finding gives Infected e
 
 The window and the report list the steps for each verdict. An Exposed result also lists the account steps of an infected computer, for the case where the launcher was open on or after October 23, 2026. [What to do](what-to-do.md) has all the steps.
 
+## The December 2026 check
+
+Someone unknown registered nikkelauncher[.]com on December 24, 2026. The launcher uses that name and connects to it when it starts. The [guide](https://gist.github.com/MotherSphere/0639d6dcbf40e2f522710e5e6c12653f) has the background and the same check by hand.
+
+This check finds NIKKE installs the same way as the November check, and then reads one file in each: `Launcher/intl_service/redirecturl.ini`. Without this file, the launcher loses an important protection. The file of the same name in `Launcher/qblink` is another one and is not read.
+
+- Fine (info): a line that is not a comment contains `www.nikkelauncher.com`.
+- Missing (critical): the file or its folder does not exist.
+- Empty (critical): the file has no text. A file with only spaces, line breaks or zero bytes counts as empty, since a power cut can leave a file full of zeros.
+- Without the expected line (critical): the file has text, but no line with `www.nikkelauncher.com`.
+- Could not be read (warning): it has to be checked by hand.
+
+An install folder without `nikke_launcher.exe` or `nikke_launcher_google.exe`, such as one where only the logs are left, is listed as info and its file is not checked: there is no launcher to open.
+
+The hosts file is checked for `nikkelauncher.com`, `www.nikkelauncher.com` and `cache.nikkelauncher.com`, by the same rules as [above](#hosts-file). It does not change the verdict.
+
+| Verdict | Meaning | `--cli --december` exit code |
+|---|---|---|
+| The file is fine | The file is fine in every launcher found. | 0 |
+| Do not open the launcher yet | In at least one launcher the file is missing, empty, without the expected line, or could not be read. | 2 |
+| NIKKE not found | No launcher in the places searched. | 3 |
+
+This check does not look for malware, and it does not read the launcher data, the user profiles or the running programs. It was made from the file of launcher 0.0.6.904 and 0.0.6.905, which is the same in both. It has not been tried on Windows or on the Google Play Games build.
+
 ## Limits
+
+These are the limits of the November check.
 
 - `debug.log` and the `tinyget` logs are in the NIKKE folder, so deleting or reinstalling NIKKE removes them. On the infected test install, `debug.log` held all 9 launches from 2026-10-29 to 2026-11-03. The `k2f.agent.state` check in the launcher data does not depend on these logs.
 - Finding nothing does not prove that the computer is clean.

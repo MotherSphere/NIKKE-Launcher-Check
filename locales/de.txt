@@ -13,7 +13,7 @@
 # Ein Eintrag, der in einer Übersetzung fehlt, erscheint auf Englisch.
 
 # Befehlszeile: nikke-check --help und Fehler, die im Terminal ausgegeben werden.
-cli.usage = NIKKE Launcher Check: sucht nach Spuren der Kompromittierung des NIKKE-PC-Launchers im November 2026.\nNur Lesezugriff. Kein Netzwerkzugriff.\n\nAufruf:\n  nikke-check                  Fenster öffnen\n  nikke-check PFAD             Fenster öffnen und diesen Ordner prüfen\n  nikke-check --cli            Schnellprüfung dieses Computers als Textbericht\n  nikke-check --cli --full     Vollständige Prüfung: jeden Ordner auf jedem\n                               lokalen Laufwerk öffnen\n  nikke-check --cli PFAD...    Nur diese Ordner vollständig prüfen und\n                               einen Bericht ausgeben\n  nikke-check --cli --redact   Computername, Benutzernamen, Agent-IDs und\n                               Benutzerordner im Bericht ersetzen\n                               (bei jeder --cli-Form)\n  nikke-check --help           Diese Hilfe anzeigen\n\nSprache:\n  --lang CODE    An jede Form oben anfügen, um die Sprache des Fensters und\n                 des Berichts festzulegen. Ohne diese Option wird die\n                 Sprache des Systems verwendet.\n                 CODE: {codes}\n\nExitcodes (--cli):\n  0  keine Spuren gefunden\n  1  gefährdet (nur Warnungen)\n  2  infiziert (kritische Spuren)\n  3  weder NIKKE-Installation noch Launcher-Daten gefunden\n  4  ungültige Argumente oder ein Ordner, der nicht gelesen werden kann\n
+cli.usage = NIKKE Launcher Check: sucht nach Spuren der Kompromittierung des NIKKE-PC-Launchers im November 2026.\nNur Lesezugriff. Kein Netzwerkzugriff.\n\nAufruf:\n  nikke-check                  Fenster öffnen\n  nikke-check PFAD             Fenster öffnen und diesen Ordner prüfen\n  nikke-check --cli            Schnellprüfung dieses Computers als Textbericht\n  nikke-check --cli --full     Vollständige Prüfung: jeden Ordner auf jedem\n                               lokalen Laufwerk öffnen\n  nikke-check --cli PFAD...    Nur diese Ordner vollständig prüfen und\n                               einen Bericht ausgeben\n  nikke-check --cli --redact   Computername, Benutzernamen, Agent-IDs und\n                               Benutzerordner im Bericht ersetzen\n                               (bei jeder --cli-Form)\n  nikke-check --cli --december Stattdessen das Problem vom Dezember 2026\n                               prüfen (bei jeder --cli-Form)\n  nikke-check --help           Diese Hilfe anzeigen\n\nSprache:\n  --lang CODE    An jede Form oben anfügen, um die Sprache des Fensters und\n                 des Berichts festzulegen. Ohne diese Option wird die\n                 Sprache des Systems verwendet.\n                 CODE: {codes}\n\nExitcodes (--cli):\n  0  keine Spuren gefunden; mit --december: Die Datei ist in Ordnung\n  1  gefährdet (nur Warnungen)\n  2  infiziert (kritische Spuren); mit --december: Launcher noch nicht öffnen\n  3  weder NIKKE-Installation noch Launcher-Daten gefunden\n  4  ungültige Argumente oder ein Ordner, der nicht gelesen werden kann\n
 cli.unknown_argument = Unbekanntes Argument: {arg}
 cli.lang_missing = --lang erwartet einen Sprachcode: {codes}
 cli.lang_unknown = Unbekannter Sprachcode: {code}. Verwenden Sie einen dieser Codes: {codes}
@@ -26,6 +26,13 @@ cli.error_box = Das Fenster konnte nicht geöffnet werden:\n{error}\n\nUm den Be
 # Obere Leiste, Startbildschirm und Kopf des Berichts.
 report.read_only = Nur Lesezugriff. Kein Netzwerkzugriff.
 report.about = Am 27. September 2026 wurden vier Dateien im CDN von Level Infinite so verändert, dass der NIKKE-PC-Launcher ein Skript von insightjs.com lädt. Spätestens ab dem 23. Oktober 2026 lud dieses Skript einen Fernzugriffsagenten (insight.bundle) herunter, der Befehle ausführen, Dateien lesen, Bildschirmfotos aufnehmen und Browserdaten sammeln kann. Drei der Dateien wurden am 3. November ersetzt. Die vierte wurde am 28. Oktober bereinigt, doch einige CDN-Server lieferten am 3. November noch die alte Version aus. Level Infinite hat am 4. November eine Behebung bestätigt. Dieses Programm sucht nach den Spuren, die das Ladeskript und der Agent auf dem Datenträger hinterlassen.
+# The two checks of the start screen: a title, a few words, and the text shown for December.
+# Write nikkelauncher[.]com with the brackets in sentences, so that it never becomes a link.
+incident.november.title = November 2026
+incident.november.subject = Schadsoftware im Launcher
+incident.december.title = Dezember 2026
+incident.december.subject = Die Domain nikkelauncher[.]com
+incident.december.about = Am 24. Dezember 2026 hat jemand Unbekanntes nikkelauncher[.]com registriert, eine Domain, mit der sich der PC-Launcher beim Start verbindet. Diese Prüfung sucht in jedem NIKKE-Launcher auf diesem Computer nach einer Datei, Launcher\\intl_service\\redirecturl.ini, und sagt Ihnen, ob sie fehlt oder leer ist. Sie prüft auch, ob Ihre hosts-Datei die Domain blockiert. Nach der Schadsoftware vom November sucht sie nicht.
 # Was geprüft wurde („Geprüfter Bereich: ...“, „Prüfung läuft: ...“).
 report.scope.computer = dieser Computer
 report.scope.quick = dieser Computer (Schnellprüfung)
@@ -40,6 +47,11 @@ verdict.no_traces.title = Keine Spuren gefunden
 verdict.no_traces.summary = In den NIKKE-Dateien, die diese Prüfung ermittelt hat, fand sich keine Spur des Schadskripts oder des Agenten.
 verdict.not_found.title = NIKKE nicht gefunden
 verdict.not_found.summary = An den Orten, die diese Prüfung durchsucht hat, wurden weder eine NIKKE-Installation noch Launcher-Daten gefunden.
+verdict.not_found.summary_december = An den geprüften Orten wurde kein NIKKE-Launcher gefunden, daher konnte die Datei nicht geprüft werden.
+verdict.file_problem.title = Öffnen Sie den Launcher noch nicht
+verdict.file_problem.summary = Die Datei redirecturl.ini des Launchers fehlt, ist leer, wurde geändert oder konnte nicht gelesen werden. Führen Sie zuerst die Schritte unter „Was zu tun ist“ aus.
+verdict.file_ok.title = Die Datei ist in Ordnung
+verdict.file_ok.summary = Die Datei redirecturl.ini ist in jedem NIKKE-Launcher vorhanden, den diese Prüfung gefunden hat.
 
 # Schweregrade der Befunde und die Kennzeichnungen im Bericht („[KRITISCH]“).
 severity.critical = KRITISCH
@@ -60,6 +72,7 @@ group.coverage = Prüfumfang
 report.caveat.debug_log = debug.log geht verloren, wenn der NIKKE-Ordner gelöscht oder neu installiert wird. Die Prüfung von k2f.agent.state in den Launcher-Daten hängt nicht davon ab.
 report.caveat.not_proof = Dass nichts gefunden wurde, beweist nicht, dass der Computer sauber ist.
 report.caveat.no_logs = Die Befehle, die der Agent ausgeführt hat, hinterlassen keine Protokolle. Daher kann dieses Programm nicht feststellen, was der Angreifer getan hat.
+report.caveat.file_versions = Die Prüfung wurde anhand der Launcher-Versionen 0.0.6.904 und 0.0.6.905 erstellt. Unter Windows und mit der Version für Google Play Games wurde sie nicht getestet.
 
 # Schutz: die hosts-Datei, unter Details und im Bericht.
 hosts.blocked = blockiert
@@ -167,6 +180,10 @@ answer.protected.question = Sind Sie für das nächste Mal geschützt?
 answer.protected.not_checked = Die hosts-Datei wurde nicht geprüft.
 answer.protected.domain = {domain}: in der hosts-Datei {state}.
 answer.protected.ip = Die hosts-Datei kann keine IP-Adressen blockieren, und diese Prüfung kann keine Firewall prüfen. Blockieren Sie 89.127.233.127 und 89.126.250.172 in Ihrer Firewall oder Ihrem Router.
+# The answers of the December check.
+answer.file.question = Ist die Datei des Launchers vorhanden?
+answer.file.not_november = Diese Prüfung sucht nicht nach Schadsoftware. Wählen Sie für den Angriff vom November auf dem Startbildschirm November 2026.
+answer.blocked.question = Ist die Domain auf diesem Computer blockiert?
 
 # Die in den Protokollen gefundenen Ausführungen des Agenten, je eine Zeile: „{time}: {what}“.
 run.line = {time}: {what}
@@ -204,11 +221,11 @@ common.files_other = {n} Dateien
 # „Was zu tun ist“: die Schritte. Auf jeden Titel folgen seine Texte.
 step.scan_folder.title = Prüfen Sie den Ordner, in dem NIKKE installiert ist
 step.scan_folder.windows = Wenn NIKKE an einem Ort installiert ist, den diese Prüfung nicht durchsucht hat, etwa auf einem anderen Laufwerk, prüfen Sie diesen Ordner mit „Ordner prüfen...“. Sie können ihn auch mit diesem Befehl prüfen. Führen Sie ihn in PowerShell im Ordner dieses Programms aus. Ersetzen Sie D:\\Games\\NIKKE durch Ihren NIKKE-Ordner.
-step.scan_folder.other = Wenn NIKKE an einem Ort installiert ist, den diese Prüfung nicht durchsucht hat, etwa auf einem anderen Laufwerk, prüfen Sie diesen Ordner: mit „Ordner prüfen...“ im Fenster oder mit nikke-check --cli <Ordner> in einem Terminal.
+step.scan_folder.other = Wenn NIKKE an einem Ort installiert ist, den diese Prüfung nicht durchsucht hat, etwa auf einem anderen Laufwerk, prüfen Sie diesen Ordner: mit „Ordner prüfen...“ im Fenster oder mit nikke-check {cli} <Ordner> in einem Terminal.
 step.full_scan.title = Führen Sie die vollständige Prüfung aus
 step.full_scan.intro = Dies war eine Schnellprüfung, die Ordner nur bis zu {depth} Ebenen tief öffnet. Wenn Sie nicht wissen, wo sich NIKKE befindet, oder eine ältere Kopie tiefer liegen könnte, öffnet die vollständige Prüfung jeden Ordner auf jedem lokalen Laufwerk. Auf großen Laufwerken kann das lange dauern.
 step.full_scan.powershell = In PowerShell, im Ordner, der dieses Programm enthält:
-step.full_scan.terminal = In einem Terminal: nikke-check --cli --full
+step.full_scan.terminal = In einem Terminal: nikke-check {cli} --full
 step.close.title_launcher = Schließen Sie den Launcher
 step.close.title_programs = Schließen Sie die Programme, in denen die Schadsoftware läuft
 step.close.launcher = Der NIKKE-Launcher läuft. Solange er läuft, kann der Angreifer Befehle an diesen Computer senden. Schließen Sie ihn jetzt, und trennen Sie diesen Computer vom Netzwerk.
@@ -273,6 +290,7 @@ step.password.secret = Widerrufen und ersetzen: {what}, {path}.
 step.password.other = Alle anderen Passwörter, API-Token, SSH-Schlüssel oder Wallets, die auf diesem Computer gespeichert sind.
 step.password.wine = Unter Wine konnte der Agent über das Laufwerk Z: Ihren gesamten Benutzerordner und die Umgebungsvariablen des Launcher-Prozesses lesen, nicht nur das Wine-Präfix.
 step.block.title_domains = Blockieren Sie die Domains
+step.block.title_december = Blockieren Sie nikkelauncher[.]com
 step.block.title_ips = Blockieren Sie die IP-Adressen des Angreifers
 step.block.all_blocked = Ihre hosts-Datei blockiert die drei Domains.
 step.block.notepad = Öffnen Sie das Startmenü, geben Sie Editor ein, klicken Sie mit der rechten Maustaste darauf, und wählen Sie „Als Administrator ausführen“. Wählen Sie im Editor „Datei > Öffnen“, fügen Sie den unten angezeigten Pfad der hosts-Datei in das Feld „Dateiname“ ein, und drücken Sie die Eingabetaste.
@@ -281,6 +299,7 @@ step.block.tee = Führen Sie diesen Befehl in einem Terminal aus. Er fügt die Z
 # Folgt auf den Text oben, außerhalb von macOS.
 step.block.deck = Legen Sie auf einem Steam Deck zuerst mit passwd ein Passwort fest, falls Sie das noch nie getan haben.
 step.block.scan_again = Prüfen Sie danach erneut: Unter Details zeigt „Schutz“ dann jede Domain als blockiert an.
+step.block.tested = In einem Test unter Linux mit Wine öffnete sich die Anmeldeseite des Launchers mit diesen Zeilen weiterhin normal. Um die Blockierung aufzuheben, löschen Sie die Zeilen.
 step.block.ips = Die hosts-Datei kann keine IP-Adressen blockieren. Blockieren Sie 89.127.233.127 und 89.126.250.172 in Ihrer Firewall oder Ihrem Router.
 step.block.firewall = Um eine Regel zur Windows-Firewall hinzuzufügen, klicken Sie mit der rechten Maustaste auf die Schaltfläche „Start“, wählen Sie „Terminal (Administrator)“ oder „Windows PowerShell (Administrator)“, und führen Sie Folgendes aus:
 step.block.macos = Blockieren Sie sie unter macOS in den Einstellungen Ihres Routers.
@@ -294,11 +313,23 @@ step.wait.fixed = Level Infinite hat am 4. November 2026 eine Behebung bestätig
 step.wait.evidence = Um die Beweise zu sichern, führen Sie zuerst die Prüfungen durch, oder kopieren Sie den Ordner an einen anderen Ort, bevor Sie ihn löschen.
 step.wait.keep_blocked = Lassen Sie die Domains und die IP-Adressen blockiert: Es ist noch nicht bekannt, wie der Angreifer Schreibzugriff auf das CDN erhalten hat.
 step.wait.reinstall = Der Agent konnte beliebige Befehle ausführen. Daher ist eine Neuinstallation des Betriebssystems der sicherste Weg, um sicherzugehen, dass dieser Computer sauber ist.
+# The steps of the December check.
+step.keep_closed.title = Lassen Sie den Launcher geschlossen
+step.keep_closed.text = Öffnen Sie den Launcher erst, wenn die folgenden Schritte erledigt sind. Falls er gerade offen ist, schließen Sie ihn. Achten Sie darauf, dass nikke_launcher.exe und tbs_browser.exe nicht mehr laufen.
+step.by_hand.title = Prüfen Sie die Datei von Hand
+step.by_hand.text = Dieses Programm konnte die Datei nicht lesen. Öffnen Sie sie mit einem Texteditor wie dem Windows-Editor. Wenn Sie eine Zeile mit www.nikkelauncher.com sehen, ist die Datei in Ordnung: Schließen Sie sie, ohne etwas zu ändern. Wenn sie fehlt oder leer ist, installieren Sie den Launcher von der offiziellen Website neu.
+step.reinstall.title = Installieren Sie den Launcher neu
+step.reinstall.text = Laden Sie das Installationsprogramm nur von der offiziellen NIKKE-Website herunter. Bearbeiten Sie die Datei nicht, und nehmen Sie von niemandem eine Kopie an.
+step.check_again.title = Prüfen Sie erneut, bevor Sie den Launcher öffnen
+step.check_again.text = Wir haben unter Windows nicht getestet, ob eine Neuinstallation die Datei wiederherstellt. Öffnen Sie den Launcher erst, wenn eine neue Prüfung sagt, dass die Datei in Ordnung ist.
+step.blank.title = Wenn sich der Launcher mit einem leeren Fenster öffnet
+step.blank.text = Schließen Sie ihn sofort. Warten Sie nicht, klicken Sie nicht, geben Sie nichts ein, und prüfen Sie erneut, bevor Sie ihn öffnen. Ein leeres Fenster kann andere Ursachen haben und bedeutet nicht, dass dieser Computer infiziert ist.
 
 # Details: die Gruppen von Befunden.
 section.proof = Beweise, dass die Schadsoftware ausgeführt wurde
 section.cleanup = Zu bereinigen
 section.signs = Anzeichen einer Gefährdung
+section.launcher_file = Die Datei des Launchers
 section.info = Informationen
 section.coverage = Was diese Prüfung nicht abdecken konnte
 
@@ -317,6 +348,7 @@ meaning.legacy_dll = Eine frühere Version des Agenten hat ihre DLL hier abgeleg
 meaning.dll_loaded = In diesen Programmen läuft gerade die DLL der Schadsoftware. Windows hält sie geladen, bis die Programme beendet werden oder Windows neu startet.
 meaning.temp_file = Der Agent hat diese Dateien geschrieben, während er Anmeldedaten aus Browsern oder Bildschirmfotos sammelte.
 meaning.launcher_running = Solange der Launcher läuft, kann der Angreifer ihm Befehle senden.
+meaning.launcher_file = Ohne diese Datei verliert der Launcher einen wichtigen Schutz.
 meaning.coverage = Ein Teil dieser Prüfung konnte nicht durchgeführt werden. Der Text oben beschreibt, was zu tun ist.
 meaning.info = Nur zur Einordnung. Das Ergebnis ändert sich dadurch nicht.
 
@@ -365,13 +397,13 @@ secret.ssh = Privater SSH-Schlüssel
 finding.no_install.title = Der NIKKE-Installationsordner wurde nicht gefunden
 finding.no_install.detail = Launcher-Daten wurden gefunden, der Installationsordner aber nicht. Daher wurden debug.log und die Download-Protokolle nicht geprüft. Wenn Sie wissen, wo NIKKE installiert ist, prüfen Sie diesen Ordner: mit „Ordner prüfen...“ im Fenster oder mit nikke-check --cli <Ordner>.
 finding.quick_scan.title = Dies war eine Schnellprüfung
-finding.quick_scan.detail_windows = Sie hat die Installationspfade gelesen, die der Launcher in der Registrierung speichert, außerdem die Launcher-Daten und jeden Ordner bis zu {depth} Ebenen unterhalb des Stammverzeichnisses jedes lokalen Laufwerks. Einen NIKKE-Ordner, der mehr als {depth} Ebenen tief liegt und den der Launcher nicht mehr speichert, findet nur die vollständige Prüfung („Vollständige Prüfung“ im Fenster oder nikke-check --cli --full) oder „Ordner prüfen...“.
-finding.quick_scan.detail_macos = Sie hat die üblichen Ordner von Wine-Präfixen gelesen, die Installationspfade, die diese Präfixe speichern, und jeden Ordner bis zu {depth} Ebenen unterhalb von /. Einen NIKKE-Ordner, der mehr als {depth} Ebenen tief liegt und den der Launcher nicht mehr speichert, findet nur die vollständige Prüfung („Vollständige Prüfung“ im Fenster oder nikke-check --cli --full) oder „Ordner prüfen...“.
-finding.quick_scan.detail_linux = Sie hat die üblichen Ordner von Wine-Präfixen gelesen, die Installationspfade, die diese Präfixe speichern, und jeden Ordner bis zu {depth} Ebenen unterhalb von /, von Ihrem Benutzerordner und von jedem Laufwerk unter /mnt, /media und /run/media. Einen NIKKE-Ordner, der mehr als {depth} Ebenen tief liegt und den der Launcher nicht mehr speichert, findet nur die vollständige Prüfung („Vollständige Prüfung“ im Fenster oder nikke-check --cli --full) oder „Ordner prüfen...“.
+finding.quick_scan.detail_windows = Sie hat die Installationspfade gelesen, die der Launcher in der Registrierung speichert, außerdem die Launcher-Daten und jeden Ordner bis zu {depth} Ebenen unterhalb des Stammverzeichnisses jedes lokalen Laufwerks. Einen NIKKE-Ordner, der mehr als {depth} Ebenen tief liegt und den der Launcher nicht mehr speichert, findet nur die vollständige Prüfung („Vollständige Prüfung“ im Fenster oder nikke-check {cli} --full) oder „Ordner prüfen...“.
+finding.quick_scan.detail_macos = Sie hat die üblichen Ordner von Wine-Präfixen gelesen, die Installationspfade, die diese Präfixe speichern, und jeden Ordner bis zu {depth} Ebenen unterhalb von /. Einen NIKKE-Ordner, der mehr als {depth} Ebenen tief liegt und den der Launcher nicht mehr speichert, findet nur die vollständige Prüfung („Vollständige Prüfung“ im Fenster oder nikke-check {cli} --full) oder „Ordner prüfen...“.
+finding.quick_scan.detail_linux = Sie hat die üblichen Ordner von Wine-Präfixen gelesen, die Installationspfade, die diese Präfixe speichern, und jeden Ordner bis zu {depth} Ebenen unterhalb von /, von Ihrem Benutzerordner und von jedem Laufwerk unter /mnt, /media und /run/media. Einen NIKKE-Ordner, der mehr als {depth} Ebenen tief liegt und den der Launcher nicht mehr speichert, findet nur die vollständige Prüfung („Vollständige Prüfung“ im Fenster oder nikke-check {cli} --full) oder „Ordner prüfen...“.
 finding.unreadable.title = Einige Ordner konnten nicht gelesen werden
 finding.unreadable.detail = Die Prüfung durfte diese Ordner nicht öffnen, daher wurde darin nichts geprüft. Erteilen Sie unter macOS in „Systemeinstellungen > Datenschutz & Sicherheit“ dem Terminal (oder der App, aus der Sie dieses Programm gestartet haben) Festplattenvollzugriff, und prüfen Sie dann erneut. Auf anderen Systemen prüfen Sie erneut als Benutzer, der diese Ordner lesen darf.
 finding.network.title = Netzlaufwerke wurden nicht geprüft
-finding.network.detail = Eine Computerprüfung überspringt Netzlaufwerke und eingebundene Netzwerkfreigaben, weil das Lesen langsam ist und ein getrenntes Laufwerk die Prüfung blockieren kann. Wenn NIKKE auf einem solchen Laufwerk installiert ist, prüfen Sie es mit „Ordner prüfen...“ oder nikke-check --cli <Ordner>.
+finding.network.detail = Eine Computerprüfung überspringt Netzlaufwerke und eingebundene Netzwerkfreigaben, weil das Lesen langsam ist und ein getrenntes Laufwerk die Prüfung blockieren kann. Wenn NIKKE auf einem solchen Laufwerk installiert ist, prüfen Sie es mit „Ordner prüfen...“ oder nikke-check {cli} <Ordner>.
 finding.log_server.title = {file} nennt den Agent-Server
 finding.log_server.detail = {file} nennt analytics.insightjs.com oder insight.bundle. Dieser Server liefert den Agenten aus, der Launcher hat den Agenten also mindestens angefordert.
 finding.log_mention.title = {file} erwähnt insightjs
@@ -439,6 +471,17 @@ finding.launcher_running.title = Der NIKKE-Launcher läuft gerade
 finding.launcher_running.detail = Schließen Sie den Launcher sofort (beenden Sie den Prozess, wenn er sich nicht schließen lässt), und trennen Sie die Verbindung zum Netzwerk. Solange er läuft, kann der Angreifer Befehle an diesen Computer senden.
 finding.launcher_running_clean.title = Der NIKKE-Launcher läuft
 finding.launcher_running_clean.detail = Der Launcher läuft gerade, und nichts in dieser Prüfung weist auf den Agenten hin. Er wird zur Information aufgeführt.
+# The launcher file of the December check.
+finding.file_fine.title = redirecturl.ini ist in Ordnung
+finding.file_fine.detail = Die Datei ist vorhanden und enthält die Zeile mit www.nikkelauncher.com. Ändern Sie sie nicht.
+finding.file_missing.title = redirecturl.ini fehlt
+finding.file_empty.title = redirecturl.ini ist leer
+finding.file_changed.title = redirecturl.ini enthält die erwartete Zeile nicht
+finding.file_bad.detail = Öffnen Sie den Launcher nicht. Installieren Sie ihn von der offiziellen Website neu, und prüfen Sie dann erneut.
+finding.file_unreadable.title = redirecturl.ini konnte nicht gelesen werden
+finding.file_unreadable.detail = Dieses Programm konnte die Datei nicht lesen. Öffnen Sie den Launcher erst, wenn Sie die Datei von Hand geprüft haben.
+finding.no_launcher.title = Kein Launcher-Programm in diesem Ordner
+finding.no_launcher.detail = Dieser Ordner enthält Protokolle des Launchers, aber keine nikke_launcher.exe. Hier gibt es also keinen Launcher zu öffnen, und die Datei wurde nicht geprüft.
 finding.dll_loaded.title = Die Persistenz-DLL ist gerade geladen
 finding.dll_loaded.detail = In diesen Programmen ist platform_experience_helper.dll der Schadsoftware geladen. Windows sperrt die Datei, bis die Programme beendet werden, und Chrome lädt sie beim nächsten Start erneut, solange der HKCU-Schlüssel vorhanden ist. Löschen Sie den Registrierungsschlüssel, starten Sie Windows neu, und löschen Sie dann den Ordner der DLL.
 
@@ -503,7 +546,7 @@ ui.notice.save_failed_plain = Der Bericht konnte nicht gespeichert werden.
 ui.notice.open_failed = Öffnen nicht möglich: {error}
 ui.notice.open_failed_plain = Öffnen nicht möglich.
 # Startbildschirm. Die Sprechblase der Figur kommt zuerst.
-ui.home.hint = Hallo, ich bin MotherSphere. Beginnen Sie mit „Diesen Computer prüfen“. Das Programm liest nur Dateien: Es löscht nichts und sendet nichts über das Netzwerk.
+ui.home.hint = Hallo, ich bin MotherSphere. Wählen Sie November oder Dezember, und beginnen Sie dann mit „Diesen Computer prüfen“. Das Programm liest nur Dateien: Es löscht nichts und sendet nichts über das Netzwerk.
 ui.home.title = Noch nicht geprüft
 ui.home.computer = Computerprüfung
 ui.home.quick_windows = Liest die Installationspfade, die der Launcher in der Registrierung speichert, Ihr Benutzerprofil, die Launcher-Daten und jeden Ordner bis zu 5 Ebenen tief auf jedem lokalen Laufwerk. Meist in wenigen Sekunden erledigt.
@@ -513,7 +556,7 @@ ui.home.full = Die vollständige Prüfung öffnet jeden Ordner auf jedem lokalen
 ui.home.folder = Ordnerprüfung
 ui.home.folder_text = Prüft einen Ordner und alles darunter, einschließlich aller darin enthaltenen Wine-Präfixe.
 ui.home.drop = Sie können auch einen Ordner in dieses Fenster ziehen.
-ui.home.no_dialog = Wenn sich kein Ordnerdialog öffnet, führen Sie nikke-check --cli <Ordner> in einem Terminal aus.
+ui.home.no_dialog = Wenn sich kein Ordnerdialog öffnet, führen Sie nikke-check {cli} <Ordner> in einem Terminal aus.
 # Prüfbildschirm.
 ui.scan.title = Prüfung läuft: {target}
 ui.scan.elapsed = vergangen
@@ -529,7 +572,7 @@ ui.tile.folders = Ordner
 ui.tile.locations = Gefundene Orte
 ui.tile.findings = Bisherige Befunde
 ui.failed.windows = Die Prüfung wurde wegen eines internen Fehlers beendet. Versuchen Sie es erneut, oder führen Sie {command} in PowerShell im Ordner aus, der dieses Programm enthält, um den Bericht zu sehen.
-ui.failed.other = Die Prüfung wurde wegen eines internen Fehlers beendet. Versuchen Sie es erneut, oder führen Sie nikke-check --cli aus, um den Bericht in einem Terminal zu sehen.
+ui.failed.other = Die Prüfung wurde wegen eines internen Fehlers beendet. Versuchen Sie es erneut, oder führen Sie nikke-check {cli} aus, um den Bericht in einem Terminal zu sehen.
 # Ergebnisbildschirm.
 ui.happened.payload_build = Build der Agent-Datei
 ui.happened.agent_runs = Ausführungen des Agenten in den Protokollen
@@ -538,6 +581,7 @@ ui.todo.note = Diese Schritte ergeben sich aus den Befunden dieser Prüfung, in 
 # Erscheint, wenn das Fenster geschlossen wird, bevor die Registerkarte „Was zu tun ist“ geöffnet wurde, bei einem Ergebnis „Infiziert“ oder „Gefährdet“.
 ui.close.title = Sie haben sich die Schritte noch nicht angesehen
 ui.close.text = Die Schritte unter „Was zu tun ist“ zeigen, was Sie bereinigen und welche Passwörter Sie ändern sollten.
+ui.close.text_december = Die Schritte unter „Was zu tun ist“ zeigen, was zu tun ist, bevor Sie den Launcher wieder öffnen.
 ui.close.anyway = Trotzdem schließen
 ui.tile.critical = Kritisch
 ui.tile.warnings = Warnungen

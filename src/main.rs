@@ -1,5 +1,6 @@
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
+mod december;
 mod exposure;
 mod guide;
 mod hsts;
@@ -19,6 +20,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use crate::i18n::{Lang, Text, msg};
+use crate::scan::Incident;
 
 fn main() -> ExitCode {
     quiet_drive_errors();
@@ -119,7 +121,7 @@ fn run_window(folder: Option<PathBuf>, lang: Lang) -> Result<(), String> {
 #[cfg(windows)]
 fn error_box(err: &str, lang: Lang) {
     use windows_sys::Win32::UI::WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW};
-    let text = msg("cli.error_box").arg("error", err).arg("command", guide::powershell_cli("")).render(lang);
+    let text = msg("cli.error_box").arg("error", err).arg("command", guide::powershell_cli("--cli")).render(lang);
     let wide = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
     let (text, title) = (wide(&text), wide(report::APP_NAME));
     // SAFETY: both strings are NUL-terminated and outlive the call; no owner window.
@@ -154,8 +156,9 @@ fn folder(path: &OsString, lang: Lang) -> Result<PathBuf, ExitCode> {
 fn cli(args: &[OsString], lang: Lang) -> ExitCode {
     let redact = args.iter().any(|a| a == "--redact");
     let full = args.iter().any(|a| a == "--full");
+    let incident = if args.iter().any(|a| a == "--december") { Incident::December } else { Incident::November };
     let mut folders = Vec::new();
-    for path in args.iter().filter(|a| *a != "--redact" && *a != "--full") {
+    for path in args.iter().filter(|a| *a != "--redact" && *a != "--full" && *a != "--december") {
         match folder(path, lang) {
             Ok(full) => folders.push(full),
             Err(code) => return code,
@@ -163,9 +166,9 @@ fn cli(args: &[OsString], lang: Lang) -> ExitCode {
     }
     let progress = locate::Progress::default();
     let result = if folders.is_empty() {
-        scan::scan_computer(full, &progress)
+        scan::scan_computer(incident, full, &progress)
     } else {
-        scan::scan_folders(&folders, &progress)
+        scan::scan_folders(incident, &folders, &progress)
     };
     let mut text = report::render(&result, lang);
     if redact {

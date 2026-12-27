@@ -10,6 +10,7 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use walkdir::WalkDir;
 
+use crate::december;
 use crate::exposure::{self, Exposure};
 use crate::hsts;
 use crate::i18n::{Lang, Text, msg, tr};
@@ -29,6 +30,57 @@ const MAX_FILE: u64 = 64 * 1024 * 1024;
 const MAX_LINE: usize = 64 * 1024;
 const MAX_EVIDENCE: usize = 5;
 const EVIDENCE_CHARS: usize = 240;
+
+/// What the user chose to check for. Each has its own checks, verdicts and steps.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Incident {
+    /// The malware the launcher loaded: every check of this file.
+    #[default]
+    November,
+    /// The nikkelauncher.com domain: see `december.rs`.
+    December,
+}
+
+impl Incident {
+    pub const ALL: [Incident; 2] = [Incident::November, Incident::December];
+
+    pub fn title(self, lang: Lang) -> &'static str {
+        tr(
+            lang,
+            match self {
+                Incident::November => "incident.november.title",
+                Incident::December => "incident.december.title",
+            },
+        )
+    }
+
+    /// A few words after the title.
+    pub fn subject(self, lang: Lang) -> &'static str {
+        tr(
+            lang,
+            match self {
+                Incident::November => "incident.november.subject",
+                Incident::December => "incident.december.subject",
+            },
+        )
+    }
+
+    /// The domains to block in the hosts file.
+    fn domains(self) -> [&'static str; 3] {
+        match self {
+            Incident::November => DOMAINS,
+            Incident::December => december::DOMAINS,
+        }
+    }
+
+    /// The arguments that run this check without the window.
+    pub fn cli(self) -> &'static str {
+        match self {
+            Incident::November => "--cli",
+            Incident::December => "--cli --december",
+        }
+    }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Severity {
@@ -84,6 +136,8 @@ pub enum FindingKind {
     /// The launcher runs while the scan also found a sign of the agent. Without
     /// one, the running launcher is an `Info` finding.
     LauncherRunning,
+    /// The launcher file of the December check, good or bad.
+    LauncherFile,
     /// A place the scan could not check.
     Coverage,
     /// Context that does not change the verdict.
@@ -123,7 +177,7 @@ pub struct Finding {
 }
 
 impl Finding {
-    fn new(kind: FindingKind, severity: Severity, title: Text, detail: Text) -> Self {
+    pub fn new(kind: FindingKind, severity: Severity, title: Text, detail: Text) -> Self {
         Self {
             kind,
             severity,
@@ -138,13 +192,13 @@ impl Finding {
     }
 
     /// Sets the path, and what "Open folder" shows unless [`Finding::open`] changes it.
-    fn at(mut self, path: &Path) -> Self {
+    pub fn at(mut self, path: &Path) -> Self {
         self.path = Some(path.to_path_buf());
         self.open_path = Some(path.to_path_buf());
         self
     }
 
-    fn open(mut self, path: &Path) -> Self {
+    pub fn open(mut self, path: &Path) -> Self {
         self.open_path = Some(path.to_path_buf());
         self
     }
@@ -184,14 +238,18 @@ pub enum Verdict {
     Exposed,
     NoTraces,
     NotFound,
+    /// December: a launcher file is missing, empty, changed or unreadable.
+    FileProblem,
+    /// December: the file is fine in every launcher found.
+    FileOk,
 }
 
 impl Verdict {
     pub fn exit_code(self) -> u8 {
         match self {
-            Verdict::NoTraces => 0,
+            Verdict::NoTraces | Verdict::FileOk => 0,
             Verdict::Exposed => 1,
-            Verdict::Infected => 2,
+            Verdict::Infected | Verdict::FileProblem => 2,
             Verdict::NotFound => 3,
         }
     }
@@ -208,6 +266,7 @@ pub struct HostsStatus {
 
 #[derive(Debug, Clone)]
 pub struct ScanResult {
+    pub incident: Incident,
     pub scope: String,
     pub started: String,
     pub verdict: Verdict,
@@ -224,33 +283,76 @@ pub struct ScanResult {
     pub exposure: Option<Exposure>,
 }
 
+impl ScanResult {
+    /// The locations this check read. The December check reads only the installs, but
+    /// `targets` keeps the user profiles too: "Hide my info" takes the user names from them.
+    pub fn checked(&self) -> impl Iterator<Item = &locate::Target> {
+        let all = self.incident == Incident::November;
+        self.targets.iter().filter(move |t| all || t.kind == TargetKind::InstallDir)
+    }
+}
+
 /// The `scope` of a computer scan, quick or full; a folder scan has its paths.
 /// Only compared: the window and the report show a translated text in its place.
 pub const COMPUTER_SCOPE: &str = "this computer";
 
 /// `full` opens every folder; otherwise the walk stops [`locate::QUICK_DEPTH`] levels down.
-pub fn scan_computer(full: bool, progress: &Progress) -> ScanResult {
+pub fn scan_computer(incident: Incident, full: bool, progress: &Progress) -> ScanResult {
     let start = Instant::now();
     let discovery = locate::discover_computer(full, progress);
-    run(COMPUTER_SCOPE.into(), discovery, true, start, progress)
+    run(incident, COMPUTER_SCOPE.into(), discovery, true, start, progress)
 }
 
-pub fn scan_folders(paths: &[PathBuf], progress: &Progress) -> ScanResult {
+pub fn scan_folders(incident: Incident, paths: &[PathBuf], progress: &Progress) -> ScanResult {
     let start = Instant::now();
     let scope = paths
         .iter()
         .map(|p| p.display().to_string())
         .collect::<Vec<_>>()
         .join(", ");
-    run(scope, locate::discover_folders(paths, progress), true, start, progress)
+    run(incident, scope, locate::discover_folders(paths, progress), true, start, progress)
 }
 
 /// Runs every check on the discovered targets. `system_checks` adds the
 /// running-process check, the hosts file and the real home folder of a
 /// Linux or macOS user (left out in tests). A cancelled scan skips the
 /// remaining targets; its result is incomplete and is dropped.
-pub fn run(scope: String, discovery: Discovery, system_checks: bool, start: Instant, progress: &Progress) -> ScanResult {
+pub fn run(
+    incident: Incident,
+    scope: String,
+    discovery: Discovery,
+    system_checks: bool,
+    start: Instant,
+    progress: &Progress,
+) -> ScanResult {
     let started = utc(SystemTime::now()).unwrap_or_default();
+    if incident == Incident::December {
+        progress.set_stage(Stage::Locations);
+        let (mut groups, verdict) = december::check(&discovery, progress);
+        let coverage = check_coverage(incident, &discovery);
+        if !coverage.is_empty() {
+            groups.push(Group { label: msg("group.coverage"), path: None, findings: coverage });
+        }
+        let hosts = system_checks.then(|| {
+            progress.set_stage(Stage::Hosts);
+            check_hosts(incident)
+        });
+        progress.set_stage(Stage::Done);
+        return ScanResult {
+            incident,
+            scope,
+            started,
+            verdict,
+            targets: discovery.targets,
+            groups,
+            hosts,
+            stats: discovery.stats,
+            seconds: start.elapsed().as_secs_f64(),
+            runs: Vec::new(),
+            builds: Vec::new(),
+            exposure: None,
+        };
+    }
     let tally = |findings: &[Finding]| {
         for f in findings {
             progress.findings[f.severity as usize].fetch_add(1, Relaxed);
@@ -306,7 +408,7 @@ pub fn run(scope: String, discovery: Discovery, system_checks: bool, start: Inst
     if !running.is_empty() {
         groups.insert(0, Group { label: msg("group.running"), path: None, findings: running });
     }
-    let coverage = check_coverage(&discovery);
+    let coverage = check_coverage(incident, &discovery);
     tally(&coverage);
     if !coverage.is_empty() {
         groups.push(Group { label: msg("group.coverage"), path: None, findings: coverage });
@@ -333,10 +435,11 @@ pub fn run(scope: String, discovery: Discovery, system_checks: bool, start: Inst
     });
     let hosts = system_checks.then(|| {
         progress.set_stage(Stage::Hosts);
-        check_hosts()
+        check_hosts(incident)
     });
     progress.set_stage(Stage::Done);
     ScanResult {
+        incident,
         scope,
         started,
         verdict,
@@ -352,10 +455,10 @@ pub fn run(scope: String, discovery: Discovery, system_checks: bool, start: Inst
 }
 
 /// What the scan could not check: the install, unreadable folders, network drives.
-fn check_coverage(discovery: &Discovery) -> Vec<Finding> {
+fn check_coverage(incident: Incident, discovery: &Discovery) -> Vec<Finding> {
     let mut out = Vec::new();
     let has = |kind| discovery.targets.iter().any(|t| t.kind == kind);
-    if has(TargetKind::LauncherData) && !has(TargetKind::InstallDir) {
+    if incident == Incident::November && has(TargetKind::LauncherData) && !has(TargetKind::InstallDir) {
         out.push(Finding::new(
             FindingKind::Coverage,
             Severity::Info,
@@ -377,7 +480,7 @@ fn check_coverage(discovery: &Discovery) -> Vec<Finding> {
             FindingKind::Info,
             Severity::Info,
             msg("finding.quick_scan.title"),
-            detail.arg("depth", depth.to_string()),
+            detail.arg("depth", depth.to_string()).arg("cli", incident.cli()),
         ));
     }
     if !stats.unreadable.is_empty() {
@@ -397,7 +500,7 @@ fn check_coverage(discovery: &Discovery) -> Vec<Finding> {
                 FindingKind::Coverage,
                 Severity::Info,
                 msg("finding.network.title"),
-                msg("finding.network.detail"),
+                msg("finding.network.detail").arg("cli", incident.cli()),
             )
             .evidence(shown(&stats.skipped_mounts)),
         );
@@ -1039,16 +1142,18 @@ pub fn hosts_path() -> PathBuf {
     }
 }
 
-fn check_hosts() -> HostsStatus {
+fn check_hosts(incident: Incident) -> HostsStatus {
     let path = hosts_path();
+    let domains = incident.domains();
+    let parse = |text: &str| known(parse_hosts(text, &domains));
     let (note, domains) = match fs::read(&path) {
-        Ok(bytes) => (None, known(parse_hosts(&String::from_utf8_lossy(&bytes)))),
+        Ok(bytes) => (None, parse(&String::from_utf8_lossy(&bytes))),
         Err(err) if err.kind() == io::ErrorKind::NotFound => {
-            (Some(msg("hosts.missing")), known(parse_hosts("")))
+            (Some(msg("hosts.missing")), parse(""))
         }
         Err(_) => (
             Some(msg("hosts.unreadable")),
-            DOMAINS.iter().map(|&d| (d, None)).collect(),
+            domains.map(|d| (d, None)).to_vec(),
         ),
     };
     HostsStatus { path, note, domains }
@@ -1058,9 +1163,9 @@ fn known(domains: Vec<(&'static str, bool)>) -> Vec<(&'static str, Option<bool>)
     domains.into_iter().map(|(d, blocked)| (d, Some(blocked))).collect()
 }
 
-/// Which of [`DOMAINS`] the hosts file maps to a null or loopback address.
-pub fn parse_hosts(text: &str) -> Vec<(&'static str, bool)> {
-    DOMAINS
+/// Which of `domains` the hosts file maps to a null or loopback address.
+pub fn parse_hosts(text: &str, domains: &[&'static str]) -> Vec<(&'static str, bool)> {
+    domains
         .iter()
         .map(|&domain| {
             let blocked = text.lines().any(|line| {
@@ -1407,15 +1512,15 @@ pub(crate) fn utc(time: SystemTime) -> Option<String> {
 }
 
 #[cfg(test)]
-mod tests {
+pub(crate) mod tests {
     use super::*;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::time::Duration;
 
-    struct Fixture(PathBuf);
+    pub struct Fixture(pub PathBuf);
 
     impl Fixture {
-        fn new(tag: &str) -> Self {
+        pub fn new(tag: &str) -> Self {
             static COUNTER: AtomicUsize = AtomicUsize::new(0);
             let n = COUNTER.fetch_add(1, Ordering::SeqCst);
             let root = std::env::temp_dir().join(format!("nikke-check-test-{}-{tag}-{n}", std::process::id()));
@@ -1424,21 +1529,25 @@ mod tests {
             Self(root)
         }
 
-        fn file(&self, rel: &str, contents: &[u8]) -> PathBuf {
+        pub fn file(&self, rel: &str, contents: &[u8]) -> PathBuf {
             let path = self.0.join(rel);
             fs::create_dir_all(path.parent().unwrap()).unwrap();
             fs::write(&path, contents).unwrap();
             path
         }
 
-        fn dir(&self, rel: &str) -> PathBuf {
+        pub fn dir(&self, rel: &str) -> PathBuf {
             let path = self.0.join(rel);
             fs::create_dir_all(&path).unwrap();
             path
         }
 
         fn scan(&self) -> ScanResult {
-            scan(std::slice::from_ref(&self.0))
+            self.scan_for(Incident::November)
+        }
+
+        pub fn scan_for(&self, incident: Incident) -> ScanResult {
+            scan(incident, std::slice::from_ref(&self.0))
         }
     }
 
@@ -1449,9 +1558,9 @@ mod tests {
         }
     }
 
-    fn scan(roots: &[PathBuf]) -> ScanResult {
+    fn scan(incident: Incident, roots: &[PathBuf]) -> ScanResult {
         let progress = Progress::default();
-        run("test".into(), locate::discover_folders(roots, &progress), false, Instant::now(), &progress)
+        run(incident, "test".into(), locate::discover_folders(roots, &progress), false, Instant::now(), &progress)
     }
 
     fn findings(r: &ScanResult) -> Vec<&Finding> {
@@ -1765,7 +1874,7 @@ mod tests {
         fx.dir("win/Users/Bob/AppData/Roaming/nikke_launcher");
         fx.dir("win/Users/Public/AppData/Local");
         for root in [fx.0.join("win"), fx.0.join("win/Users/Bob")] {
-            let r = scan(std::slice::from_ref(&root));
+            let r = scan(Incident::November, std::slice::from_ref(&root));
             assert_eq!(r.verdict, Verdict::Infected, "{root:?}");
             assert!(has(&r, Severity::Critical, "Chrome persistence is installed"));
             assert!(has(&r, Severity::Critical, "Files left by the malware in Temp"));
@@ -1782,7 +1891,7 @@ mod tests {
         fx.file(&format!("{launcher}/nikke_launcher.exe"), b"MZ");
         fx.file(&format!("{launcher}/intl_service/debug.log"), DEBUG_LOG);
         for root in [fx.0.clone(), fx.0.join("a/b/c/d/pfx/drive_c")] {
-            let r = scan(std::slice::from_ref(&root));
+            let r = scan(Incident::November, std::slice::from_ref(&root));
             assert_eq!(r.verdict, Verdict::Infected, "{root:?}");
             assert!(has(&r, Severity::Critical, "The malware agent ran"));
         }
@@ -1840,10 +1949,10 @@ mod tests {
     fn hosts_parsing() {
         let text = "127.0.0.1 localhost\n0.0.0.0 insightjs.com # blocked\n# 0.0.0.0 insightjs.org\n10.0.0.5 analytics.insightjs.com\n::1\tlocalhost ANALYTICS.INSIGHTJS.COM\n";
         assert_eq!(
-            parse_hosts(text),
+            parse_hosts(text, &DOMAINS),
             vec![("insightjs.com", true), ("analytics.insightjs.com", true), ("insightjs.org", false)]
         );
-        assert!(parse_hosts("").iter().all(|(_, blocked)| !blocked));
+        assert!(parse_hosts("", &DOMAINS).iter().all(|(_, blocked)| !blocked));
     }
 
     #[test]
@@ -1870,14 +1979,14 @@ mod tests {
         fx.file("real/tbs_cache/Code Cache/js/aa_0", b"\x00https://insightjs.com/l.js?f=aegis\x00");
         let roaming = fx.dir("scan/pfx/drive_c/users/steamuser/AppData/Roaming");
         symlink(fx.0.join("real"), roaming.join("nikke_launcher")).unwrap();
-        let r = scan(&[fx.0.join("scan")]);
+        let r = scan(Incident::November, &[fx.0.join("scan")]);
         assert!(has(&r, Severity::Warning, "The launcher loaded the malicious script"));
         assert_eq!(r.verdict, Verdict::Exposed);
 
         // A link to a folder above itself is reported, not walked.
         let up = fx.dir("up/drive_c/users/u/AppData/Roaming");
         symlink(&fx.0, up.join("nikke_launcher")).unwrap();
-        let r = scan(&[fx.0.join("up")]);
+        let r = scan(Incident::November, &[fx.0.join("up")]);
         assert!(has(&r, Severity::Info, "Launcher data folder is a link and was not read"));
     }
 
@@ -1897,7 +2006,7 @@ mod tests {
             "scan/pfx/user.reg",
             b"WINE REGISTRY Version 2\n\n[Software\\\\Microsoft\\\\Windows\\\\CurrentVersion\\\\App Paths\\\\nikke_launcher.exe] 1793276426\n\"InstallPath\"=\"S:\\\\games\\\\nikke\\\\launcher\\\\nikke_launcher.exe\"\n",
         );
-        let r = scan(&[fx.0.join("scan")]);
+        let r = scan(Incident::November, &[fx.0.join("scan")]);
         assert_eq!(r.verdict, Verdict::Infected);
         let installs: Vec<_> = r.targets.iter().filter(|t| t.kind == TargetKind::InstallDir).collect();
         assert_eq!(installs.len(), 1);
@@ -1964,7 +2073,7 @@ mod tests {
             assert_eq!(progress.found[kind as usize].load(Relaxed), n, "{kind:?}");
         }
         let total = d.targets.len();
-        let r = run("test".into(), d, false, Instant::now(), &progress);
+        let r = run(Incident::November, "test".into(), d, false, Instant::now(), &progress);
         assert_eq!(progress.stage(), Stage::Done);
         assert_eq!(progress.checks_total.load(Relaxed), total);
         assert_eq!(progress.checks_done.load(Relaxed), total);
@@ -1989,7 +2098,7 @@ mod tests {
         let d = locate::discover_folders(std::slice::from_ref(&fx.0), &progress);
         assert!(d.stats.entries > 100 && !d.targets.is_empty());
         progress.cancel();
-        let r = run("test".into(), d, false, Instant::now(), &progress);
+        let r = run(Incident::November, "test".into(), d, false, Instant::now(), &progress);
         assert_eq!(progress.checks_done.load(Relaxed), 0);
         assert!(r.groups.is_empty());
     }

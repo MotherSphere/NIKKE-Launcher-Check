@@ -13,7 +13,7 @@
 # An entry missing from a translation shows the English text.
 
 # Command line: nikke-check --help, and errors printed in the terminal.
-cli.usage = NIKKE Launcher Check：尋找 2026 年 11 月 NIKKE PC 版啟動器遭入侵事件留下的痕跡。\n唯讀，不存取網路。\n\n用法：\n  nikke-check                  開啟視窗\n  nikke-check PATH             開啟視窗並掃描這個資料夾\n  nikke-check --cli            快速掃描這台電腦，並輸出報告\n  nikke-check --cli --full     完整掃描：開啟每個本機磁碟機上的每個資料夾\n  nikke-check --cli PATH...    只掃描這些資料夾及其所有子資料夾，並輸出報告\n  nikke-check --cli --redact   在報告中替換電腦名稱、使用者名稱、\n                               遠端控制程式 ID 和家目錄\n                               （適用於任何 --cli 用法）\n  nikke-check --help           顯示這份說明\n\n語言：\n  --lang CODE    加在上述任一用法中，設定視窗和報告的語言。\n                 不加這個選項時，會自動使用系統的語言。\n                 CODE：{codes}\n\n結束代碼（--cli）：\n  0  未發現痕跡\n  1  已暴露（只有警告）\n  2  已感染（有嚴重痕跡）\n  3  找不到 NIKKE 安裝資料夾或啟動器資料\n  4  參數無效，或有資料夾無法讀取\n
+cli.usage = NIKKE Launcher Check：尋找 2026 年 11 月 NIKKE PC 版啟動器遭入侵事件留下的痕跡。\n唯讀，不存取網路。\n\n用法：\n  nikke-check                  開啟視窗\n  nikke-check PATH             開啟視窗並掃描這個資料夾\n  nikke-check --cli            快速掃描這台電腦，並輸出報告\n  nikke-check --cli --full     完整掃描：開啟每個本機磁碟機上的每個資料夾\n  nikke-check --cli PATH...    只掃描這些資料夾及其所有子資料夾，並輸出報告\n  nikke-check --cli --redact   在報告中替換電腦名稱、使用者名稱、\n                               遠端控制程式 ID 和家目錄\n                               （適用於任何 --cli 用法）\n  nikke-check --cli --december 改為檢查 2026 年 12 月的問題\n                               （適用於任何 --cli 用法）\n  nikke-check --help           顯示這份說明\n\n語言：\n  --lang CODE    加在上述任一用法中，設定視窗和報告的語言。\n                 不加這個選項時，會自動使用系統的語言。\n                 CODE：{codes}\n\n結束代碼（--cli）：\n  0  未發現痕跡；使用 --december 時：檔案沒問題\n  1  已暴露（只有警告）\n  2  已感染（有嚴重痕跡）；使用 --december 時：先不要開啟啟動器\n  3  找不到 NIKKE 安裝資料夾或啟動器資料\n  4  參數無效，或有資料夾無法讀取\n
 cli.unknown_argument = 未知的參數：{arg}
 cli.lang_missing = --lang 需要一個語言代碼：{codes}
 cli.lang_unknown = 未知的語言代碼：{code}。請使用下列其中之一：{codes}
@@ -26,6 +26,13 @@ cli.error_box = 視窗無法開啟：\n{error}\n\n若要在不開啟視窗的情
 # Top bar, start screen and report header.
 report.read_only = 唯讀，不存取網路。
 report.about = 2026 年 9 月 27 日，Level Infinite 的 CDN 上有四個檔案遭到竄改，讓 NIKKE PC 版啟動器從 insightjs.com 載入一段指令碼。最晚自 2026 年 10 月 23 日起，這段指令碼會下載一個遠端控制程式（insight.bundle），它能執行命令、讀取檔案、擷取螢幕畫面，並收集瀏覽器資料。其中三個檔案已於 11 月 3 日替換。第四個檔案已於 10 月 28 日清理，但到了 11 月 3 日，仍有部分 CDN 伺服器提供舊的副本。Level Infinite 已於 11 月 4 日確認修復。本工具會尋找載入器和遠端控制程式在磁碟上留下的痕跡。
+# The two checks of the start screen: a title, a few words, and the text shown for December.
+# Write nikkelauncher[.]com with the brackets in sentences, so that it never becomes a link.
+incident.november.title = 2026 年 11 月
+incident.november.subject = 啟動器中的惡意軟體
+incident.december.title = 2026 年 12 月
+incident.december.subject = nikkelauncher[.]com 網域
+incident.december.about = 2026 年 12 月 24 日，有身分不明的人註冊了 nikkelauncher[.]com，PC 啟動器在啟動時會連線到這個網域。這項檢查會在這台電腦上的每個 NIKKE 啟動器中尋找一個檔案：Launcher\\intl_service\\redirecturl.ini，如果檔案不存在或是空的，就會告訴你。它也會檢查 hosts 檔案是否封鎖了這個網域。它不會尋找 11 月的惡意軟體。
 # What was scanned ("Scan of: ...", "Scanning ...").
 report.scope.computer = 這台電腦
 report.scope.quick = 這台電腦（快速掃描）
@@ -40,6 +47,11 @@ verdict.no_traces.title = 未發現痕跡
 verdict.no_traces.summary = 在這次掃描找到的 NIKKE 檔案中，沒有發現惡意指令碼或遠端控制程式的痕跡。
 verdict.not_found.title = 找不到 NIKKE
 verdict.not_found.summary = 在這次掃描檢查的位置中，沒有找到 NIKKE 安裝資料夾或啟動器資料。
+verdict.not_found.summary_december = 在這次掃描檢查的位置沒有找到 NIKKE 啟動器，因此無法檢查這個檔案。
+verdict.file_problem.title = 先不要開啟啟動器
+verdict.file_problem.summary = 啟動器的 redirecturl.ini 檔案不存在、是空的、被改動或無法讀取。請先完成「該怎麼做」中的步驟。
+verdict.file_ok.title = 檔案沒問題
+verdict.file_ok.summary = 這次掃描找到的每個 NIKKE 啟動器中都有正常的 redirecturl.ini 檔案。
 
 # Severity badges of the findings, and the tags of the report ("[CRITICAL]").
 severity.critical = 嚴重
@@ -60,6 +72,7 @@ group.coverage = 掃描涵蓋範圍
 report.caveat.debug_log = 刪除或重新安裝 NIKKE 資料夾時，debug.log 會隨之消失。啟動器資料中的 k2f.agent.state 檢查不依賴這個檔案。
 report.caveat.not_proof = 沒有發現任何東西，並不能證明這台電腦是乾淨的。
 report.caveat.no_logs = 遠端控制程式執行的命令不會留下記錄，因此本工具無法得知攻擊者做了什麼。
+report.caveat.file_versions = 這項檢查是根據啟動器 0.0.6.904 和 0.0.6.905 版本製作的，沒有在 Windows 和 Google Play 遊戲版上試過。
 
 # Protection: the hosts file, in Details and in the report.
 hosts.blocked = 已封鎖
@@ -167,6 +180,10 @@ answer.protected.question = 是否已為下次做好防護？
 answer.protected.not_checked = 未檢查 hosts 檔案。
 answer.protected.domain = {domain}：{state}（hosts 檔案）。
 answer.protected.ip = hosts 檔案無法封鎖 IP 位址，而這次掃描也無法檢查防火牆。請在防火牆或路由器中封鎖 89.127.233.127 和 89.126.250.172。
+# The answers of the December check.
+answer.file.question = 啟動器的檔案是否正常存在？
+answer.file.not_november = 這項檢查不會尋找惡意軟體。要檢查 11 月的攻擊，請在開始畫面選擇「2026 年 11 月」。
+answer.blocked.question = 這台電腦是否封鎖了這個網域？
 
 # The agent runs found in the logs, one line each: "{time}: {what}".
 run.line = {time}：{what}
@@ -204,11 +221,11 @@ common.files_other = {n} 個檔案
 # "What to do": the steps. Each title is followed by its texts.
 step.scan_folder.title = 掃描 NIKKE 的安裝資料夾
 step.scan_folder.windows = 如果 NIKKE 安裝在這次掃描沒有找過的地方，例如另一個磁碟機，請用「掃描資料夾...」掃描那個資料夾。在 PowerShell 中，從存放本程式的資料夾執行下面的命令，也能掃描它。請將 D:\\Games\\NIKKE 換成你的 NIKKE 資料夾。
-step.scan_folder.other = 如果 NIKKE 安裝在這次掃描沒有找過的地方，例如另一個磁碟機，請掃描那個資料夾：在視窗中使用「掃描資料夾...」，或在終端機中執行 nikke-check --cli <folder>。
+step.scan_folder.other = 如果 NIKKE 安裝在這次掃描沒有找過的地方，例如另一個磁碟機，請掃描那個資料夾：在視窗中使用「掃描資料夾...」，或在終端機中執行 nikke-check {cli} <folder>。
 step.full_scan.title = 執行完整掃描
 step.full_scan.intro = 這是快速掃描，只會開啟最多 {depth} 層深的資料夾。如果你不知道 NIKKE 在哪裡，或較舊的副本可能在更深的位置，完整掃描會開啟每個本機磁碟機上的每個資料夾。磁碟機容量大時，可能需要很長時間。
 step.full_scan.powershell = 在 PowerShell 中，從存放本程式的資料夾執行：
-step.full_scan.terminal = 在終端機中執行：nikke-check --cli --full
+step.full_scan.terminal = 在終端機中執行：nikke-check {cli} --full
 step.close.title_launcher = 關閉啟動器
 step.close.title_programs = 關閉正在執行惡意軟體的程式
 step.close.launcher = NIKKE 啟動器正在執行。在它執行期間，攻擊者可以傳送命令到這台電腦。請立即關閉它，並中斷這台電腦的網路連線。
@@ -273,6 +290,7 @@ step.password.secret = 撤銷並更換：{what}，{path}。
 step.password.other = 這台電腦上儲存的其他任何密碼、API 權杖、SSH 金鑰或錢包。
 step.password.wine = 在 Wine 下，遠端控制程式可以透過 Z: 磁碟機讀取你的整個家目錄，以及啟動器處理程序的環境變數，範圍不只限於 Wine 前綴。
 step.block.title_domains = 封鎖這些網域
+step.block.title_december = 封鎖 nikkelauncher[.]com
 step.block.title_ips = 封鎖攻擊者的 IP 位址
 step.block.all_blocked = 你的 hosts 檔案已封鎖這三個網域。
 step.block.notepad = 開啟「開始」功能表，輸入「記事本」，以滑鼠右鍵按一下它，然後選擇「以系統管理員身分執行」。在記事本中選擇「檔案 > 開啟」，將下方的 hosts 檔案路徑貼到「檔案名稱」欄位，然後按 Enter。
@@ -281,6 +299,7 @@ step.block.tee = 在終端機中執行下面的命令。它會將這幾行加入
 # Follows the text above, outside macOS.
 step.block.deck = 在 Steam Deck 上，如果你從未設定過密碼，請先用 passwd 設定。
 step.block.scan_again = 完成後再掃描一次：「詳細資料」中的「防護」會顯示每個網域都已封鎖。
+step.block.tested = 在 Linux 上用 Wine 測試時，加入這些行後啟動器的登入頁面仍能正常開啟。要取消封鎖，刪除這些行即可。
 step.block.ips = hosts 檔案無法封鎖 IP 位址。請在防火牆或路由器中封鎖 89.127.233.127 和 89.126.250.172。
 step.block.firewall = 若要新增 Windows 防火牆規則，請以滑鼠右鍵按一下「開始」按鈕，選擇「終端機 (系統管理員)」或「Windows PowerShell (系統管理員)」，然後執行：
 step.block.macos = 在 macOS 上，請在路由器的設定中封鎖它們。
@@ -294,11 +313,23 @@ step.wait.fixed = Level Infinite 已於 2026 年 11 月 4 日確認修復。再�
 step.wait.evidence = 若要保留證據，請先完成檢查，或在刪除之前將這個資料夾複製到其他地方。
 step.wait.keep_blocked = 請繼續封鎖這些網域和 IP 位址：目前仍不清楚攻擊者是如何取得 CDN 寫入權限的。
 step.wait.reinstall = 遠端控制程式可以執行任何命令，因此重新安裝作業系統是確保這台電腦乾淨最安全的方法。
+# The steps of the December check.
+step.keep_closed.title = 讓啟動器保持關閉
+step.keep_closed.text = 完成下面的步驟之前，不要開啟啟動器。如果它現在開著，請關閉它。確認 nikke_launcher.exe 和 tbs_browser.exe 都不再執行。
+step.by_hand.title = 手動檢查檔案
+step.by_hand.text = 本程式無法讀取這個檔案。請用記事本等文字編輯器開啟它。如果看到有一行包含 www.nikkelauncher.com，表示檔案沒問題：不要做任何更改，直接關閉。如果檔案不存在或是空的，請從官方網站重新安裝啟動器。
+step.reinstall.title = 重新安裝啟動器
+step.reinstall.text = 只從 NIKKE 官方網站下載安裝程式。不要編輯這個檔案，也不要接受任何人給你的副本。
+step.check_again.title = 開啟啟動器之前再掃描一次
+step.check_again.text = 我們沒有在 Windows 上測試過重新安裝能否恢復這個檔案。只有當新的掃描顯示檔案沒問題時，才開啟啟動器。
+step.blank.title = 如果啟動器開啟後是空白視窗
+step.blank.text = 請立刻關閉。不要等待，不要點擊，也不要輸入任何內容，再次開啟之前先重新掃描。空白視窗也可能有其他原因，不代表這台電腦受到感染。
 
 # Details: the groups of findings.
 section.proof = 惡意軟體已執行的證據
 section.cleanup = 需要清理的項目
 section.signs = 暴露跡象
+section.launcher_file = 啟動器的檔案
 section.info = 資訊
 section.coverage = 這次掃描無法檢查的項目
 
@@ -317,6 +348,7 @@ meaning.legacy_dll = 較早版本的遠端控制程式曾將它的 DLL 放在這
 meaning.dll_loaded = 這些程式目前正在執行惡意軟體的 DLL。在這些程式結束或 Windows 重新啟動之前，Windows 會一直讓它保持載入。
 meaning.temp_file = 遠端控制程式在收集瀏覽器登入資料或擷取螢幕畫面時寫入了這些檔案。
 meaning.launcher_running = 啟動器執行期間，攻擊者可以傳送命令給它。
+meaning.launcher_file = 沒有這個檔案，啟動器會失去一項重要的保護。
 meaning.coverage = 這次掃描有一部分無法完成。上方的文字說明了該怎麼做。
 meaning.info = 僅供參考，不會影響判定結果。
 
@@ -365,13 +397,13 @@ secret.ssh = SSH 私密金鑰
 finding.no_install.title = 找不到 NIKKE 安裝資料夾
 finding.no_install.detail = 找到了啟動器資料，但沒有找到安裝資料夾，因此未檢查 debug.log 和下載記錄檔。如果你知道 NIKKE 安裝在哪裡，請掃描那個資料夾：在視窗中使用「掃描資料夾...」，或執行 nikke-check --cli <folder>。
 finding.quick_scan.title = 這是快速掃描
-finding.quick_scan.detail_windows = 它讀取了啟動器記錄在登錄檔中的安裝路徑、啟動器資料，以及每個本機磁碟機根目錄以下最多 {depth} 層的所有資料夾。如果 NIKKE 資料夾位於超過 {depth} 層深的位置，且啟動器已不再記錄它，只有完整掃描（視窗中的「完整掃描」，或 nikke-check --cli --full）或「掃描資料夾...」才能找到。
-finding.quick_scan.detail_macos = 它讀取了常見的 Wine 前綴資料夾、這些前綴記錄的安裝路徑，以及 / 以下最多 {depth} 層的所有資料夾。如果 NIKKE 資料夾位於超過 {depth} 層深的位置，且啟動器已不再記錄它，只有完整掃描（視窗中的「完整掃描」，或 nikke-check --cli --full）或「掃描資料夾...」才能找到。
-finding.quick_scan.detail_linux = 它讀取了常見的 Wine 前綴資料夾、這些前綴記錄的安裝路徑，以及 /、你的家目錄和 /mnt、/media、/run/media 底下每個磁碟機以下最多 {depth} 層的所有資料夾。如果 NIKKE 資料夾位於超過 {depth} 層深的位置，且啟動器已不再記錄它，只有完整掃描（視窗中的「完整掃描」，或 nikke-check --cli --full）或「掃描資料夾...」才能找到。
+finding.quick_scan.detail_windows = 它讀取了啟動器記錄在登錄檔中的安裝路徑、啟動器資料，以及每個本機磁碟機根目錄以下最多 {depth} 層的所有資料夾。如果 NIKKE 資料夾位於超過 {depth} 層深的位置，且啟動器已不再記錄它，只有完整掃描（視窗中的「完整掃描」，或 nikke-check {cli} --full）或「掃描資料夾...」才能找到。
+finding.quick_scan.detail_macos = 它讀取了常見的 Wine 前綴資料夾、這些前綴記錄的安裝路徑，以及 / 以下最多 {depth} 層的所有資料夾。如果 NIKKE 資料夾位於超過 {depth} 層深的位置，且啟動器已不再記錄它，只有完整掃描（視窗中的「完整掃描」，或 nikke-check {cli} --full）或「掃描資料夾...」才能找到。
+finding.quick_scan.detail_linux = 它讀取了常見的 Wine 前綴資料夾、這些前綴記錄的安裝路徑，以及 /、你的家目錄和 /mnt、/media、/run/media 底下每個磁碟機以下最多 {depth} 層的所有資料夾。如果 NIKKE 資料夾位於超過 {depth} 層深的位置，且啟動器已不再記錄它，只有完整掃描（視窗中的「完整掃描」，或 nikke-check {cli} --full）或「掃描資料夾...」才能找到。
 finding.unreadable.title = 有些資料夾無法讀取
 finding.unreadable.detail = 掃描沒有權限開啟這些資料夾，因此未檢查其中的任何內容。在 macOS 上，請到「系統設定 > 隱私權與安全性」，將「完整磁碟取用權限」授予「終端機」（或你用來啟動本工具的 App），然後再掃描一次。在其他系統上，請以能讀取這些資料夾的使用者身分再掃描一次。
 finding.network.title = 未掃描網路磁碟機
-finding.network.detail = 電腦掃描會略過網路磁碟機和遠端掛載點，因為讀取它們很慢，而已中斷連線的磁碟機可能會讓掃描停住。如果 NIKKE 安裝在這類磁碟機上，請用「掃描資料夾...」或 nikke-check --cli <folder> 掃描它。
+finding.network.detail = 電腦掃描會略過網路磁碟機和遠端掛載點，因為讀取它們很慢，而已中斷連線的磁碟機可能會讓掃描停住。如果 NIKKE 安裝在這類磁碟機上，請用「掃描資料夾...」或 nikke-check {cli} <folder> 掃描它。
 finding.log_server.title = {file} 提到了遠端控制程式的伺服器
 finding.log_server.detail = {file} 中出現 analytics.insightjs.com 或 insight.bundle。這個伺服器負責傳送遠端控制程式，所以啟動器已經進行到向它要求遠端控制程式的階段。
 finding.log_mention.title = {file} 提到了 insightjs
@@ -439,6 +471,17 @@ finding.launcher_running.title = NIKKE 啟動器目前正在執行
 finding.launcher_running.detail = 請立即關閉啟動器（如果無法關閉，請結束它的處理程序），並中斷網路連線。在它執行期間，攻擊者可以傳送命令到這台電腦。
 finding.launcher_running_clean.title = NIKKE 啟動器正在執行
 finding.launcher_running_clean.detail = 啟動器目前正在執行，而這次掃描沒有發現任何遠端控制程式的跡象。列出這一項僅供參考。
+# The launcher file of the December check.
+finding.file_fine.title = redirecturl.ini 沒問題
+finding.file_fine.detail = 檔案存在，而且有一行包含 www.nikkelauncher.com。不要更改它。
+finding.file_missing.title = redirecturl.ini 不存在
+finding.file_empty.title = redirecturl.ini 是空的
+finding.file_changed.title = redirecturl.ini 中沒有應有的那一行
+finding.file_bad.detail = 不要開啟啟動器。請從官方網站重新安裝，然後再次掃描。
+finding.file_unreadable.title = 無法讀取 redirecturl.ini
+finding.file_unreadable.detail = 本程式無法讀取這個檔案。在手動檢查這個檔案之前，不要開啟啟動器。
+finding.no_launcher.title = 這個資料夾中沒有啟動器程式
+finding.no_launcher.detail = 這個資料夾中有啟動器記錄檔，但沒有 nikke_launcher.exe。這裡沒有可以開啟的啟動器，因此沒有檢查這個檔案。
 finding.dll_loaded.title = 常駐機制的 DLL 目前已載入
 finding.dll_loaded.detail = 這些程式已載入惡意軟體的 platform_experience_helper.dll。在這些程式結束之前，Windows 會一直鎖定這個檔案；只要 HKCU 機碼還在，Chrome 下次啟動時就會再次載入它。請刪除登錄機碼、重新啟動 Windows，然後刪除這個 DLL 的資料夾。
 
@@ -503,7 +546,7 @@ ui.notice.save_failed_plain = 無法儲存報告。
 ui.notice.open_failed = 無法開啟：{error}
 ui.notice.open_failed_plain = 無法開啟。
 # Start screen. The helper's speech bubble comes first.
-ui.home.hint = 嗨，我是 MotherSphere。請先按「掃描這台電腦」。本工具只會讀取檔案：不會刪除任何東西，也不會透過網路傳送任何資料。
+ui.home.hint = 你好，我是 MotherSphere。請選擇 11 月或 12 月，然後從「掃描這台電腦」開始。它只讀取檔案：不會刪除任何東西，也不會透過網路傳送任何內容。
 ui.home.title = 尚未掃描
 ui.home.computer = 電腦掃描
 ui.home.quick_windows = 讀取啟動器記錄在登錄檔中的安裝路徑、你的使用者設定檔和啟動器資料，以及每個本機磁碟機上最多 5 層深的所有資料夾。通常幾秒內就能完成。
@@ -513,7 +556,7 @@ ui.home.full = 完整掃描會開啟每個本機磁碟機上的每個資料夾�
 ui.home.folder = 資料夾掃描
 ui.home.folder_text = 掃描單一資料夾及其底下的所有內容，包括其中的任何 Wine 前綴。
 ui.home.drop = 你也可以將資料夾拖放到這個視窗上。
-ui.home.no_dialog = 如果沒有出現選擇資料夾的對話方塊，請在終端機中執行 nikke-check --cli <folder>。
+ui.home.no_dialog = 如果沒有出現選擇資料夾的對話方塊，請在終端機中執行 nikke-check {cli} <folder>。
 # Scan screen.
 ui.scan.title = 正在掃描 {target}
 ui.scan.elapsed = 已經過時間
@@ -529,7 +572,7 @@ ui.tile.folders = 資料夾
 ui.tile.locations = 找到的位置
 ui.tile.findings = 目前的發現項目
 ui.failed.windows = 掃描因內部錯誤而停止。請再試一次，或在 PowerShell 中，從存放本程式的資料夾執行 {command} 來查看報告。
-ui.failed.other = 掃描因內部錯誤而停止。請再試一次，或執行 nikke-check --cli，在終端機中查看報告。
+ui.failed.other = 掃描因內部錯誤而停止。請再試一次，或執行 nikke-check {cli}，在終端機中查看報告。
 # Result screen.
 ui.happened.payload_build = 酬載版本
 ui.happened.agent_runs = 記錄檔中的遠端控制程式執行紀錄
@@ -538,6 +581,7 @@ ui.todo.note = 這些步驟依據這次掃描的發現產生，並依照應執�
 # Shown when the window is closed before the What to do tab was opened, on an Infected or Exposed result.
 ui.close.title = 你還沒有查看這些步驟
 ui.close.text = 「該怎麼做」中的步驟會告訴你需要清理什麼，以及要變更哪些密碼。
+ui.close.text_december = 「該怎麼做」中的步驟會告訴你再次開啟啟動器之前要做什麼。
 ui.close.anyway = 仍要關閉
 ui.tile.critical = 嚴重
 ui.tile.warnings = 警告

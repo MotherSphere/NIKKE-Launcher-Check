@@ -13,7 +13,7 @@
 # 翻译中缺少的条目会显示英文文本。
 
 # 命令行：nikke-check --help，以及终端中输出的错误。
-cli.usage = NIKKE Launcher Check：查找2026年11月 NIKKE PC 启动器被入侵事件留下的痕迹。\n只读，不访问网络。\n\n用法：\n  nikke-check                  打开窗口\n  nikke-check PATH             打开窗口并扫描这个文件夹\n  nikke-check --cli            快速扫描这台电脑，以报告形式输出\n  nikke-check --cli --full     完整扫描：打开每个本地驱动器上的每个文件夹\n  nikke-check --cli PATH...    只扫描这些文件夹（不限层数），并输出报告\n  nikke-check --cli --redact   在报告中替换计算机名、用户名、远程控制程序 ID\n                               和主文件夹（可用于任何 --cli 用法）\n  nikke-check --help           显示此帮助\n\n语言：\n  --lang CODE    可加在上面任意一种用法后，设置窗口和报告的语言。\n                 不加此参数时，自动使用系统语言。\n                 CODE：{codes}\n\n退出代码（--cli）：\n  0  未发现痕迹\n  1  已暴露（只有警告）\n  2  已感染（有严重痕迹）\n  3  未找到 NIKKE 安装文件夹或启动器数据\n  4  参数无效，或有文件夹无法读取\n
+cli.usage = NIKKE Launcher Check：查找2026年11月 NIKKE PC 启动器被入侵事件留下的痕迹。\n只读，不访问网络。\n\n用法：\n  nikke-check                  打开窗口\n  nikke-check PATH             打开窗口并扫描这个文件夹\n  nikke-check --cli            快速扫描这台电脑，以报告形式输出\n  nikke-check --cli --full     完整扫描：打开每个本地驱动器上的每个文件夹\n  nikke-check --cli PATH...    只扫描这些文件夹（不限层数），并输出报告\n  nikke-check --cli --redact   在报告中替换计算机名、用户名、远程控制程序 ID\n                               和主文件夹（可用于任何 --cli 用法）\n  nikke-check --cli --december 改为检查 2026年12月的问题\n                               （可用于任何 --cli 用法）\n  nikke-check --help           显示此帮助\n\n语言：\n  --lang CODE    可加在上面任意一种用法后，设置窗口和报告的语言。\n                 不加此参数时，自动使用系统语言。\n                 CODE：{codes}\n\n退出代码（--cli）：\n  0  未发现痕迹；使用 --december 时：文件正常\n  1  已暴露（只有警告）\n  2  已感染（有严重痕迹）；使用 --december 时：先不要打开启动器\n  3  未找到 NIKKE 安装文件夹或启动器数据\n  4  参数无效，或有文件夹无法读取\n
 cli.unknown_argument = 未知参数：{arg}
 cli.lang_missing = --lang 后面需要一个语言代码：{codes}
 cli.lang_unknown = 未知的语言代码：{code}。可用的代码：{codes}
@@ -26,6 +26,13 @@ cli.error_box = 窗口无法打开：\n{error}\n\n要在不打开窗口的情况
 # 顶栏、开始界面和报告抬头。
 report.read_only = 只读，不访问网络。
 report.about = 2026年9月27日，Level Infinite CDN 上的四个文件被篡改，让 NIKKE PC 启动器加载来自 insightjs.com 的脚本。最晚从2026年10月23日起，该脚本会下载一个远程控制程序（insight.bundle），它可以执行命令、读取文件、截屏和收集浏览器数据。其中三个文件已于11月3日被替换。第四个文件已于10月28日清理，但11月3日仍有部分 CDN 服务器提供旧版本。Level Infinite 已于11月4日确认修复。本工具查找加载器和远程控制程序在磁盘上留下的痕迹。
+# The two checks of the start screen: a title, a few words, and the text shown for December.
+# Write nikkelauncher[.]com with the brackets in sentences, so that it never becomes a link.
+incident.november.title = 2026年11月
+incident.november.subject = 启动器中的恶意软件
+incident.december.title = 2026年12月
+incident.december.subject = nikkelauncher[.]com 域名
+incident.december.about = 2026年12月24日，有身份不明的人注册了 nikkelauncher[.]com，PC 启动器在启动时会连接这个域名。这项检查会在这台电脑上的每个 NIKKE 启动器中查找一个文件：Launcher\\intl_service\\redirecturl.ini，如果文件不存在或为空，就会告诉你。它还会检查 hosts 文件是否屏蔽了这个域名。它不查找11月的恶意软件。
 # 扫描的对象（“扫描范围：...”“正在扫描：...”）。
 report.scope.computer = 这台电脑
 report.scope.quick = 这台电脑（快速扫描）
@@ -40,6 +47,11 @@ verdict.no_traces.title = 未发现痕迹
 verdict.no_traces.summary = 在本次扫描找到的 NIKKE 文件中，没有发现恶意脚本或远程控制程序的痕迹。
 verdict.not_found.title = 未找到 NIKKE
 verdict.not_found.summary = 在本次扫描检查的位置中，没有找到 NIKKE 安装文件夹或启动器数据。
+verdict.not_found.summary_december = 在本次扫描检查的位置没有找到 NIKKE 启动器，因此无法检查该文件。
+verdict.file_problem.title = 先不要打开启动器
+verdict.file_problem.summary = 启动器的 redirecturl.ini 文件不存在、为空、被改动或无法读取。请先完成“该怎么做”中的步骤。
+verdict.file_ok.title = 文件正常
+verdict.file_ok.summary = 本次扫描找到的每个 NIKKE 启动器中都有正常的 redirecturl.ini 文件。
 
 # 发现项的严重程度标记，以及报告中的标签（“[严重]”）。
 severity.critical = 严重
@@ -60,6 +72,7 @@ group.coverage = 扫描覆盖范围
 report.caveat.debug_log = 删除 NIKKE 文件夹或重新安装 NIKKE 后，debug.log 会丢失。启动器数据中的 k2f.agent.state 检查不依赖它。
 report.caveat.not_proof = 什么都没发现，并不能证明这台电脑是干净的。
 report.caveat.no_logs = 远程控制程序执行的命令不会留下日志，所以本工具无法判断攻击者做了什么。
+report.caveat.file_versions = 这项检查是根据启动器 0.0.6.904 和 0.0.6.905 版本制作的，没有在 Windows 和 Google Play Games 版本上试过。
 
 # 防护：hosts 文件，用于“详情”和报告。
 hosts.blocked = 已屏蔽
@@ -167,6 +180,10 @@ answer.protected.question = 是否已为下次做好防护？
 answer.protected.not_checked = 没有检查 hosts 文件。
 answer.protected.domain = {domain}：{state}（hosts 文件）。
 answer.protected.ip = hosts 文件无法屏蔽 IP 地址，本次扫描也无法检查防火墙。请在防火墙或路由器中屏蔽 89.127.233.127 和 89.126.250.172。
+# The answers of the December check.
+answer.file.question = 启动器的文件是否正常存在？
+answer.file.not_november = 这项检查不查找恶意软件。要检查11月的攻击，请在开始界面选择“2026年11月”。
+answer.blocked.question = 这台电脑是否屏蔽了该域名？
 
 # 日志中找到的远程控制程序运行记录，每条一行：“{time}：{what}”。
 run.line = {time}：{what}
@@ -204,11 +221,11 @@ common.files_other = {n} 个文件
 # “该怎么做”：各个步骤。每个标题后面是它的文本。
 step.scan_folder.title = 扫描 NIKKE 的安装文件夹
 step.scan_folder.windows = 如果 NIKKE 安装在本次扫描没有查看的位置（例如另一个驱动器），请用“扫描文件夹...”扫描那个文件夹。也可以在 PowerShell 中，从本程序所在的文件夹运行下面的命令来扫描它。请把 D:\\Games\\NIKKE 换成你的 NIKKE 文件夹。
-step.scan_folder.other = 如果 NIKKE 安装在本次扫描没有查看的位置（例如另一个驱动器），请扫描那个文件夹：在窗口中使用“扫描文件夹...”，或在终端中运行 nikke-check --cli <folder>。
+step.scan_folder.other = 如果 NIKKE 安装在本次扫描没有查看的位置（例如另一个驱动器），请扫描那个文件夹：在窗口中使用“扫描文件夹...”，或在终端中运行 nikke-check {cli} <folder>。
 step.full_scan.title = 运行完整扫描
 step.full_scan.intro = 这是快速扫描，只打开 {depth} 层以内的文件夹。如果你不知道 NIKKE 装在哪里，或者更深的位置可能还有旧的副本，完整扫描会打开每个本地驱动器上的每个文件夹。在大容量驱动器上，完整扫描可能需要很长时间。
 step.full_scan.powershell = 在 PowerShell 中，从本程序所在的文件夹运行：
-step.full_scan.terminal = 在终端中运行：nikke-check --cli --full
+step.full_scan.terminal = 在终端中运行：nikke-check {cli} --full
 step.close.title_launcher = 关闭启动器
 step.close.title_programs = 关闭运行恶意软件的程序
 step.close.launcher = NIKKE 启动器正在运行。在它运行期间，攻击者可以向这台电脑发送命令。请立即关闭它，并断开这台电脑的网络连接。
@@ -273,6 +290,7 @@ step.password.secret = 吊销并更换：{what}，{path}。
 step.password.other = 这台电脑上存储的其他任何密码、API 令牌、SSH 密钥或钱包。
 step.password.wine = 在 Wine 下，远程控制程序可以通过 Z: 盘读取你的整个主文件夹，以及启动器进程的环境变量，而不仅仅是 Wine 前缀。
 step.block.title_domains = 屏蔽这些域名
+step.block.title_december = 屏蔽 nikkelauncher[.]com
 step.block.title_ips = 屏蔽攻击者的 IP 地址
 step.block.all_blocked = 你的 hosts 文件已屏蔽这三个域名。
 step.block.notepad = 打开“开始”菜单，输入“记事本”，右键单击它并选择“以管理员身份运行”。在记事本中选择“文件 > 打开”，把下面的 hosts 文件路径粘贴到“文件名”框中，然后按 Enter。
@@ -281,6 +299,7 @@ step.block.tee = 在终端中运行这条命令。它会把这些行添加到 /e
 # 接在上面的文本之后，用于 macOS 以外的系统。
 step.block.deck = 在 Steam Deck 上，如果你从未设置过密码，请先用 passwd 设置一个。
 step.block.scan_again = 之后再扫描一次：“详情”中的“防护”会显示每个域名都已屏蔽。
+step.block.tested = 在 Linux 上用 Wine 测试时，加入这些行后启动器的登录页面仍能正常打开。要取消屏蔽，删除这些行即可。
 step.block.ips = hosts 文件无法屏蔽 IP 地址。请在防火墙或路由器中屏蔽 89.127.233.127 和 89.126.250.172。
 step.block.firewall = 要添加 Windows 防火墙规则，请右键单击“开始”按钮，选择“终端管理员”或“Windows PowerShell (管理员)”，然后运行：
 step.block.macos = 在 macOS 上，请在路由器的设置中屏蔽它们。
@@ -294,11 +313,23 @@ step.wait.fixed = Level Infinite 已于2026年11月4日确认修复。再次打�
 step.wait.evidence = 如果要保留证据，请先完成检查，或者在删除之前把这个文件夹复制到别处。
 step.wait.keep_blocked = 请继续屏蔽这些域名和 IP 地址：目前仍不清楚攻击者是如何获得 CDN 写入权限的。
 step.wait.reinstall = 远程控制程序可以执行任何命令，所以重装操作系统是确认这台电脑干净的最稳妥方法。
+# The steps of the December check.
+step.keep_closed.title = 让启动器保持关闭
+step.keep_closed.text = 完成下面的步骤之前，不要打开启动器。如果它现在开着，请关闭它。确认 nikke_launcher.exe 和 tbs_browser.exe 都不再运行。
+step.by_hand.title = 手动检查文件
+step.by_hand.text = 本程序无法读取该文件。请用记事本等文本编辑器打开它。如果看到含有 www.nikkelauncher.com 的一行，说明文件正常：不要做任何改动，直接关闭。如果文件不存在或为空，请从官方网站重新安装启动器。
+step.reinstall.title = 重新安装启动器
+step.reinstall.text = 只从 NIKKE 官方网站下载安装程序。不要编辑这个文件，也不要接受任何人发来的副本。
+step.check_again.title = 打开启动器之前再扫描一次
+step.check_again.text = 我们没有在 Windows 上测试过重新安装能否恢复这个文件。只有当新的扫描显示文件正常时，才打开启动器。
+step.blank.title = 如果启动器打开后是空白窗口
+step.blank.text = 请马上关闭。不要等待，不要点击，也不要输入任何内容，再次打开之前先重新扫描。空白窗口也可能有其他原因，并不代表这台电脑被感染了。
 
 # “详情”：发现项的分组。
 section.proof = 恶意软件运行过的证据
 section.cleanup = 需要清理的内容
 section.signs = 暴露迹象
+section.launcher_file = 启动器的文件
 section.info = 信息
 section.coverage = 本次扫描未能检查的内容
 
@@ -317,6 +348,7 @@ meaning.legacy_dll = 早期版本的远程控制程序把它的 DLL 放在这里
 meaning.dll_loaded = 这些程序现在正在运行恶意软件的 DLL。在它们退出或 Windows 重启之前，Windows 会一直保持它的加载状态。
 meaning.temp_file = 远程控制程序在收集浏览器凭据或截屏时写入了这些文件。
 meaning.launcher_running = 启动器运行期间，攻击者可以向它发送命令。
+meaning.launcher_file = 没有这个文件，启动器会失去一项重要的保护。
 meaning.coverage = 本次扫描有一部分未能完成。上面的文字说明了该怎么做。
 meaning.info = 仅供参考，不影响结论。
 
@@ -365,13 +397,13 @@ secret.ssh = SSH 私钥
 finding.no_install.title = 没有找到 NIKKE 安装文件夹
 finding.no_install.detail = 找到了启动器数据，但没有找到安装文件夹，因此没有检查 debug.log 和下载日志。如果你知道 NIKKE 装在哪里，请扫描那个文件夹：在窗口中使用“扫描文件夹...”，或运行 nikke-check --cli <folder>。
 finding.quick_scan.title = 这是快速扫描
-finding.quick_scan.detail_windows = 它读取了启动器记录在注册表中的安装路径、启动器数据，以及每个本地驱动器根目录下 {depth} 层以内的所有文件夹。如果 NIKKE 文件夹位于超过 {depth} 层的深处，且启动器已不再记录它，只有完整扫描（窗口中的“完整扫描”，或 nikke-check --cli --full）或“扫描文件夹...”才能找到。
-finding.quick_scan.detail_macos = 它读取了常见的 Wine 前缀文件夹、这些前缀记录的安装路径，以及 / 下 {depth} 层以内的所有文件夹。如果 NIKKE 文件夹位于超过 {depth} 层的深处，且启动器已不再记录它，只有完整扫描（窗口中的“完整扫描”，或 nikke-check --cli --full）或“扫描文件夹...”才能找到。
-finding.quick_scan.detail_linux = 它读取了常见的 Wine 前缀文件夹、这些前缀记录的安装路径，以及 /、你的主文件夹和 /mnt、/media、/run/media 下每个驱动器中 {depth} 层以内的所有文件夹。如果 NIKKE 文件夹位于超过 {depth} 层的深处，且启动器已不再记录它，只有完整扫描（窗口中的“完整扫描”，或 nikke-check --cli --full）或“扫描文件夹...”才能找到。
+finding.quick_scan.detail_windows = 它读取了启动器记录在注册表中的安装路径、启动器数据，以及每个本地驱动器根目录下 {depth} 层以内的所有文件夹。如果 NIKKE 文件夹位于超过 {depth} 层的深处，且启动器已不再记录它，只有完整扫描（窗口中的“完整扫描”，或 nikke-check {cli} --full）或“扫描文件夹...”才能找到。
+finding.quick_scan.detail_macos = 它读取了常见的 Wine 前缀文件夹、这些前缀记录的安装路径，以及 / 下 {depth} 层以内的所有文件夹。如果 NIKKE 文件夹位于超过 {depth} 层的深处，且启动器已不再记录它，只有完整扫描（窗口中的“完整扫描”，或 nikke-check {cli} --full）或“扫描文件夹...”才能找到。
+finding.quick_scan.detail_linux = 它读取了常见的 Wine 前缀文件夹、这些前缀记录的安装路径，以及 /、你的主文件夹和 /mnt、/media、/run/media 下每个驱动器中 {depth} 层以内的所有文件夹。如果 NIKKE 文件夹位于超过 {depth} 层的深处，且启动器已不再记录它，只有完整扫描（窗口中的“完整扫描”，或 nikke-check {cli} --full）或“扫描文件夹...”才能找到。
 finding.unreadable.title = 有些文件夹无法读取
 finding.unreadable.detail = 扫描没有权限打开这些文件夹，因此没有检查其中的任何内容。在 macOS 上，请在“系统设置 > 隐私与安全性”中为“终端”（或你用来启动本工具的应用）开启“完全磁盘访问权限”，然后重新扫描。在其他系统上，请以能读取这些文件夹的用户身份重新扫描。
 finding.network.title = 没有扫描网络驱动器
-finding.network.detail = 扫描电脑时会跳过网络驱动器和远程挂载，因为读取它们很慢，而且已断开的驱动器可能会让扫描卡住。如果 NIKKE 安装在这样的驱动器上，请用“扫描文件夹...”或 nikke-check --cli <folder> 扫描它。
+finding.network.detail = 扫描电脑时会跳过网络驱动器和远程挂载，因为读取它们很慢，而且已断开的驱动器可能会让扫描卡住。如果 NIKKE 安装在这样的驱动器上，请用“扫描文件夹...”或 nikke-check {cli} <folder> 扫描它。
 finding.log_server.title = {file} 提到了远程控制程序的服务器
 finding.log_server.detail = {file} 中出现了 analytics.insightjs.com 或 insight.bundle。该服务器负责下发远程控制程序，所以启动器已经进行到请求它这一步。
 finding.log_mention.title = {file} 提到了 insightjs
@@ -439,6 +471,17 @@ finding.launcher_running.title = NIKKE 启动器正在运行
 finding.launcher_running.detail = 请立即关闭启动器（如果关不掉，就结束它的进程），并断开网络连接。在它运行期间，攻击者可以向这台电脑发送命令。
 finding.launcher_running_clean.title = NIKKE 启动器正在运行
 finding.launcher_running_clean.detail = 启动器现在正在运行，但本次扫描没有发现远程控制程序的任何迹象。列出此项仅供参考。
+# The launcher file of the December check.
+finding.file_fine.title = redirecturl.ini 正常
+finding.file_fine.detail = 文件存在，并且有含 www.nikkelauncher.com 的一行。不要改动它。
+finding.file_missing.title = redirecturl.ini 不存在
+finding.file_empty.title = redirecturl.ini 为空
+finding.file_changed.title = redirecturl.ini 中没有应有的那一行
+finding.file_bad.detail = 不要打开启动器。请从官方网站重新安装，然后再次扫描。
+finding.file_unreadable.title = 无法读取 redirecturl.ini
+finding.file_unreadable.detail = 本程序无法读取该文件。在手动检查这个文件之前，不要打开启动器。
+finding.no_launcher.title = 这个文件夹中没有启动器程序
+finding.no_launcher.detail = 这个文件夹中有启动器日志，但没有 nikke_launcher.exe。这里没有可以打开的启动器，因此没有检查该文件。
 finding.dll_loaded.title = 持久化 DLL 当前已加载
 finding.dll_loaded.detail = 这些程序已加载恶意软件的 platform_experience_helper.dll。在它们退出之前，Windows 会一直锁定这个文件；只要 HKCU 注册表项还在，Chrome 下次启动时就会再次加载它。请删除注册表项，重启 Windows，然后删除 DLL 所在的文件夹。
 
@@ -503,7 +546,7 @@ ui.notice.save_failed_plain = 无法保存报告。
 ui.notice.open_failed = 无法打开：{error}
 ui.notice.open_failed_plain = 无法打开。
 # 开始界面。助手的对话气泡在最前面。
-ui.home.hint = 你好，我是 MotherSphere。请先点击“扫描这台电脑”。本工具只读取文件：不删除任何东西，也不通过网络发送任何内容。
+ui.home.hint = 你好，我是 MotherSphere。请选择11月或12月，然后从“扫描这台电脑”开始。它只读取文件：不会删除任何东西，也不会通过网络发送任何内容。
 ui.home.title = 尚未扫描
 ui.home.computer = 电脑扫描
 ui.home.quick_windows = 读取启动器记录在注册表中的安装路径、你的用户配置文件和启动器数据，以及每个本地驱动器上 5 层以内的所有文件夹。通常几秒钟就能完成。
@@ -513,7 +556,7 @@ ui.home.full = 完整扫描会打开每个本地驱动器上的每个文件夹�
 ui.home.folder = 文件夹扫描
 ui.home.folder_text = 扫描一个文件夹及其下的全部内容，包括其中的任何 Wine 前缀。
 ui.home.drop = 也可以把文件夹拖到这个窗口上。
-ui.home.no_dialog = 如果没有弹出选择文件夹的对话框，请在终端中运行 nikke-check --cli <folder>。
+ui.home.no_dialog = 如果没有弹出选择文件夹的对话框，请在终端中运行 nikke-check {cli} <folder>。
 # 扫描界面。
 ui.scan.title = 正在扫描：{target}
 ui.scan.elapsed = 已用时间
@@ -529,7 +572,7 @@ ui.tile.folders = 文件夹
 ui.tile.locations = 找到的位置
 ui.tile.findings = 目前的发现项
 ui.failed.windows = 扫描因内部错误而停止。请重试，或在 PowerShell 中，从本程序所在的文件夹运行 {command} 来查看报告。
-ui.failed.other = 扫描因内部错误而停止。请重试，或在终端中运行 nikke-check --cli 来查看报告。
+ui.failed.other = 扫描因内部错误而停止。请重试，或在终端中运行 nikke-check {cli} 来查看报告。
 # 结果界面。
 ui.happened.payload_build = 载荷构建版本
 ui.happened.agent_runs = 日志中的远程控制程序运行记录
@@ -538,6 +581,7 @@ ui.todo.note = 这些步骤根据本次扫描的发现生成，并按操作顺�
 # 在“已感染”或“已暴露”的结果中，还没打开“该怎么做”选项卡就关闭窗口时显示。
 ui.close.title = 你还没有查看这些步骤
 ui.close.text = “该怎么做”中的步骤会告诉你需要清理什么，以及要修改哪些密码。
+ui.close.text_december = “该怎么做”中的步骤会告诉你再次打开启动器之前要做什么。
 ui.close.anyway = 仍然关闭
 ui.tile.critical = 严重
 ui.tile.warnings = 警告
