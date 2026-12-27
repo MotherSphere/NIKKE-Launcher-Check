@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.1](https://github.com/MotherSphere/NIKKE-Launcher-Check/compare/v0.7.0...v0.7.1) (2026-12-27)
+
+
+### Fixes
+
+* recognize the launcher update that uses nikke-global.com ([69ab8d2](https://github.com/MotherSphere/NIKKE-Launcher-Check/commit/69ab8d2adfcf379cad688e66a87fb05739cb5399))
+
+
+### Documentation
+
+* describe the launcher update and the new December result ([c7a9be5](https://github.com/MotherSphere/NIKKE-Launcher-Check/commit/c7a9be571daefea9eb190486226568fcd8ad811f))
+
 ## [0.7.0](https://github.com/MotherSphere/NIKKE-Launcher-Check/compare/v0.6.0...v0.7.0) (2026-12-27)
 
 
