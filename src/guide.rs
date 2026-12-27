@@ -4,11 +4,12 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::december;
 use crate::exposure::Exposure;
 use crate::i18n::{Lang, Text, msg, tr};
 use crate::locate::TargetKind;
 use crate::report;
-use crate::scan::{self, ATTACKER_IPS, Finding, FindingKind as K, ScanResult, Verdict};
+use crate::scan::{self, ATTACKER_IPS, Finding, FindingKind as K, Incident, ScanResult, Verdict};
 use crate::timeline::{AgentRun, KNOWN_BUILDS, PayloadBuild, RunKind};
 
 /// How an answer reads for the user.
@@ -74,11 +75,14 @@ fn title_line(f: &Finding, lang: Lang) -> String {
     msg("answer.finding").arg("title", f.title.clone()).render(lang)
 }
 
-pub fn answers(r: &ScanResult, lang: Lang) -> [Answer; 4] {
-    [did_it_run(r, lang), still_active(r, lang), to_clean(r, lang), protected(r, lang)]
+pub fn answers(r: &ScanResult, lang: Lang) -> Vec<Answer> {
+    match r.incident {
+        Incident::November => vec![did_it_run(r, lang), still_active(r, lang), to_clean(r, lang), protected(r, lang)],
+        Incident::December => december::answers(r, lang),
+    }
 }
 
-fn answer(question: &'static str, reply: &'static str, tone: Tone, lines: Vec<String>) -> Answer {
+pub fn answer(question: &'static str, reply: &'static str, tone: Tone, lines: Vec<String>) -> Answer {
     Answer { question, reply, tone, lines, runs: Vec::new() }
 }
 
@@ -211,17 +215,22 @@ fn to_clean(r: &ScanResult, lang: Lang) -> Answer {
 }
 
 fn protected(r: &ScanResult, lang: Lang) -> Answer {
+    block_answer(r, tr(lang, "answer.protected.question"), Some(tr(lang, "answer.protected.ip")), lang)
+}
+
+/// Whether the hosts file blocks the domains of this check, with `note` as the last line.
+pub fn block_answer(r: &ScanResult, q: &'static str, note: Option<&str>, lang: Lang) -> Answer {
     let t = |key| tr(lang, key);
-    let q = t("answer.protected.question");
-    let ip_line = t("answer.protected.ip").to_string();
+    let note = note.map(String::from);
     let Some(h) = &r.hosts else {
-        return answer(q, t("answer.cannot_tell"), Tone::Unsure, vec![t("answer.protected.not_checked").into(), ip_line]);
+        let lines = std::iter::once(t("answer.protected.not_checked").into()).chain(note).collect();
+        return answer(q, t("answer.cannot_tell"), Tone::Unsure, lines);
     };
     let mut lines: Vec<String> = h.note.iter().map(|n| n.render(lang)).collect();
     lines.extend(h.domains.iter().map(|(d, b)| {
         msg("answer.protected.domain").arg("domain", *d).arg("state", report::block_state(*b, lang)).render(lang)
     }));
-    lines.push(ip_line);
+    lines.extend(note);
     let blocked = h.domains.iter().filter(|(_, b)| *b == Some(true)).count();
     let (reply, tone) = if h.domains.iter().any(|(_, b)| b.is_none()) {
         ("answer.cannot_tell", Tone::Unsure)
@@ -289,15 +298,15 @@ pub enum Action {
 }
 
 /// A text part from the catalog.
-fn text(lang: Lang, key: &'static str) -> Part {
+pub fn text(lang: Lang, key: &'static str) -> Part {
     Part::Text(tr(lang, key).into())
 }
 
-fn copy(lang: Lang, label: &'static str, what: impl Into<String>) -> Action {
+pub fn copy(lang: Lang, label: &'static str, what: impl Into<String>) -> Action {
     Action::Copy(tr(lang, label).into(), what.into())
 }
 
-fn step(title: impl Into<String>, parts: Vec<Part>) -> Step {
+pub fn step(title: impl Into<String>, parts: Vec<Part>) -> Step {
     Step { title: title.into(), parts }
 }
 
@@ -307,6 +316,9 @@ pub fn act_now(r: &ScanResult) -> bool {
 }
 
 pub fn steps(r: &ScanResult, lang: Lang) -> Vec<Step> {
+    if r.incident == Incident::December {
+        return december::steps(r, lang);
+    }
     let found = r.verdict != Verdict::NotFound;
     // Scanning the install reads debug.log, which can turn the result into Infected.
     let rescan = found && !has_target(r, TargetKind::InstallDir);
@@ -343,8 +355,8 @@ pub fn steps(r: &ScanResult, lang: Lang) -> Vec<Step> {
     out
 }
 
-/// The PowerShell command that runs this program with `--cli`, from the folder
-/// that holds it. A browser saves a second download as "<name> (1).exe".
+/// The PowerShell command that runs this program with `args` ("--cli ..."), from the
+/// folder that holds it. A browser saves a second download as "<name> (1).exe".
 pub fn powershell_cli(args: &str) -> String {
     let exe = std::env::current_exe()
         .ok()
@@ -354,37 +366,37 @@ pub fn powershell_cli(args: &str) -> String {
 }
 
 fn ps_command(exe: &str, args: &str) -> String {
-    format!("& '.\\{}' --cli{args} | Out-Host", exe.replace('\'', "''"))
+    format!("& '.\\{}' {args} | Out-Host", exe.replace('\'', "''"))
 }
 
-fn scan_folder_step(r: &ScanResult, lang: Lang) -> Step {
+pub fn scan_folder_step(r: &ScanResult, lang: Lang) -> Step {
     let mut parts = if cfg!(windows) {
-        let cmd = powershell_cli(r" 'D:\Games\NIKKE'");
+        let cmd = powershell_cli(&format!(r"{} 'D:\Games\NIKKE'", r.incident.cli()));
         vec![
             text(lang, "step.scan_folder.windows"),
             Part::Code(cmd.clone()),
             Part::Actions(vec![Action::ScanFolder, copy(lang, "common.copy_command", cmd)]),
         ]
     } else {
-        vec![text(lang, "step.scan_folder.other"), Part::Actions(vec![Action::ScanFolder])]
+        vec![Part::Text(msg("step.scan_folder.other").arg("cli", r.incident.cli()).render(lang)), Part::Actions(vec![Action::ScanFolder])]
     };
     parts.extend(full_scan_parts(r, lang));
     step(tr(lang, "step.scan_folder.title"), parts)
 }
 
 /// After a quick scan: what the full scan adds, its button and its command.
-fn full_scan_parts(r: &ScanResult, lang: Lang) -> Vec<Part> {
+pub fn full_scan_parts(r: &ScanResult, lang: Lang) -> Vec<Part> {
     let Some(depth) = r.stats.depth_limit else {
         return Vec::new();
     };
     let mut parts = vec![Part::Text(msg("step.full_scan.intro").arg("depth", depth.to_string()).render(lang))];
     if cfg!(windows) {
-        let cmd = powershell_cli(" --full");
+        let cmd = powershell_cli(&format!("{} --full", r.incident.cli()));
         parts.push(text(lang, "step.full_scan.powershell"));
         parts.push(Part::Code(cmd.clone()));
         parts.push(Part::Actions(vec![Action::FullScan, copy(lang, "common.copy_command", cmd)]));
     } else {
-        parts.push(text(lang, "step.full_scan.terminal"));
+        parts.push(Part::Text(msg("step.full_scan.terminal").arg("cli", r.incident.cli()).render(lang)));
         parts.push(Part::Actions(vec![Action::FullScan]));
     }
     parts
@@ -756,22 +768,7 @@ fn block_step(r: &ScanResult, lang: Lang) -> Step {
         parts.push(text(lang, "step.block.all_blocked"));
         "step.block.title_ips"
     } else {
-        if cfg!(windows) {
-            let hosts = scan::hosts_path().display().to_string();
-            parts.push(text(lang, "step.block.notepad"));
-            parts.push(Part::Code(hosts.clone()));
-            parts.push(Part::Actions(vec![copy(lang, "common.copy_hosts_path", hosts)]));
-            parts.push(text(lang, "step.block.paste"));
-            parts.push(Part::Code(lines.join("\n")));
-            parts.push(Part::Actions(vec![copy(lang, "common.copy_lines", lines.join("\n"))]));
-        } else {
-            let cmd = format!("printf '\\n{}\\n' | sudo tee -a /etc/hosts", lines.join("\\n"));
-            let deck: &[&'static str] = if cfg!(target_os = "macos") { &["step.block.tee"] } else { &["step.block.tee", "step.block.deck"] };
-            parts.push(Part::Text(sentences(lang, deck)));
-            parts.push(Part::Code(cmd.clone()));
-            parts.push(Part::Actions(vec![copy(lang, "common.copy_command", cmd)]));
-        }
-        parts.push(text(lang, "step.block.scan_again"));
+        parts.extend(hosts_parts(&lines, lang));
         "step.block.title_domains"
     };
     let [a, b] = ATTACKER_IPS;
@@ -787,6 +784,28 @@ fn block_step(r: &ScanResult, lang: Lang) -> Step {
         parts.extend(linux_firewall_parts(Firewall::find(), lang));
     }
     step(tr(lang, title), parts)
+}
+
+/// How to add `lines` to the hosts file.
+pub fn hosts_parts(lines: &[String], lang: Lang) -> Vec<Part> {
+    let mut parts = Vec::new();
+    if cfg!(windows) {
+        let hosts = scan::hosts_path().display().to_string();
+        parts.push(text(lang, "step.block.notepad"));
+        parts.push(Part::Code(hosts.clone()));
+        parts.push(Part::Actions(vec![copy(lang, "common.copy_hosts_path", hosts)]));
+        parts.push(text(lang, "step.block.paste"));
+        parts.push(Part::Code(lines.join("\n")));
+        parts.push(Part::Actions(vec![copy(lang, "common.copy_lines", lines.join("\n"))]));
+    } else {
+        let cmd = format!("printf '\\n{}\\n' | sudo tee -a /etc/hosts", lines.join("\\n"));
+        let deck: &[&'static str] = if cfg!(target_os = "macos") { &["step.block.tee"] } else { &["step.block.tee", "step.block.deck"] };
+        parts.push(Part::Text(sentences(lang, deck)));
+        parts.push(Part::Code(cmd.clone()));
+        parts.push(Part::Actions(vec![copy(lang, "common.copy_command", cmd)]));
+    }
+    parts.push(text(lang, "step.block.scan_again"));
+    parts
 }
 
 /// The Linux firewall tools the IP step knows, in the order it prefers them.
@@ -869,6 +888,8 @@ fn program_names(f: &Finding, lang: Lang) -> Vec<String> {
 /// The groups of the Details tab, in order. Exposure comes after `Signs`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Section {
+    /// The December check only.
+    LauncherFile,
     Proof,
     Cleanup,
     Signs,
@@ -877,7 +898,7 @@ pub enum Section {
 }
 
 impl Section {
-    pub const ALL: [Section; 5] = [Section::Proof, Section::Cleanup, Section::Signs, Section::Info, Section::Coverage];
+    pub const ALL: [Section; 6] = [Section::LauncherFile, Section::Proof, Section::Cleanup, Section::Signs, Section::Info, Section::Coverage];
 
     pub fn of(kind: K) -> Self {
         match kind {
@@ -886,6 +907,7 @@ impl Section {
                 Section::Cleanup
             }
             K::LoaderCached | K::LauncherContacted => Section::Signs,
+            K::LauncherFile => Section::LauncherFile,
             K::Coverage => Section::Coverage,
             K::Info => Section::Info,
         }
@@ -895,6 +917,7 @@ impl Section {
         tr(
             lang,
             match self {
+                Section::LauncherFile => "section.launcher_file",
                 Section::Proof => "section.proof",
                 Section::Cleanup => "section.cleanup",
                 Section::Signs => "section.signs",
@@ -924,6 +947,7 @@ pub fn meaning(kind: K, lang: Lang) -> &'static str {
             K::DllLoaded => "meaning.dll_loaded",
             K::TempFile => "meaning.temp_file",
             K::LauncherRunning => "meaning.launcher_running",
+            K::LauncherFile => "meaning.launcher_file",
             K::Coverage => "meaning.coverage",
             K::Info => "meaning.info",
         },
@@ -973,6 +997,7 @@ mod tests {
 
     fn result(verdict: Verdict, findings: Vec<Finding>, targets: Vec<(TargetKind, &str)>) -> ScanResult {
         ScanResult {
+            incident: Incident::November,
             scope: "test".into(),
             started: "2026-11-04 10:00:00 UTC".into(),
             verdict,
@@ -989,6 +1014,10 @@ mod tests {
             builds: Vec::new(),
             exposure: None,
         }
+    }
+
+    fn four(r: &ScanResult) -> [Answer; 4] {
+        answers(r, EN).try_into().unwrap()
     }
 
     fn titles(r: &ScanResult) -> Vec<String> {
@@ -1030,14 +1059,14 @@ mod tests {
         assert!(codes.contains(&cache.as_str()), "{codes:?}");
         let close = format!("{:?}", all[0].parts);
         assert!(close.contains("Programs to end: msedge.exe.") && close.contains("Do not end explorer.exe"), "{close}");
-        let [ran, active, clean, protect] = answers(&infected, EN);
+        let [ran, active, clean, protect] = four(&infected);
         assert_eq!((ran.reply, active.reply, clean.reply, protect.reply), ("Yes", "Yes", "Yes", "Partly"));
         assert!(clean.lines.iter().any(|l| l.contains("tbs_cache")), "{:?}", clean.lines);
 
         // A quick scan's "No" is unsure, and its steps offer the full scan.
         let mut quick_clean = result(Verdict::NoTraces, vec![], vec![(TargetKind::InstallDir, "/n"), (TargetKind::LauncherData, "/d/nikke_launcher")]);
         quick_clean.stats.depth_limit = Some(5);
-        let [ran, ..] = answers(&quick_clean, EN);
+        let [ran, ..] = four(&quick_clean);
         assert_eq!((ran.reply, ran.tone), ("No", Tone::Unsure));
         assert_eq!(titles(&quick_clean)[0], "Run the full scan");
 
@@ -1051,7 +1080,7 @@ mod tests {
                 "Before you open the launcher again",
             ]
         );
-        let [ran, active, clean, _] = answers(&clean_scan, EN);
+        let [ran, active, clean, _] = four(&clean_scan);
         assert_eq!((ran.reply, active.reply, clean.reply), ("No", "No", "No"));
         assert_eq!(ran.tone, Tone::Good);
 
@@ -1132,7 +1161,7 @@ mod tests {
         assert!(t.contains("WINEPREFIX='/s/steamapps/compatdata/123/pfx' wine regedit"), "{t}");
         assert!(t.contains("protontricks -c 'wine regedit' 123"), "{t}");
         assert!(!t.contains("Defender"), "{t}");
-        let [_, active, clean, _] = answers(&wine, EN);
+        let [_, active, clean, _] = four(&wine);
         assert_eq!(active.reply, "No");
         assert!(clean.lines[0].contains("left after the malware cleared the DLL path"), "{:?}", clean.lines);
 
@@ -1217,8 +1246,8 @@ mod tests {
 
     #[test]
     fn powershell_names_are_quoted() {
-        assert_eq!(ps_command("nikke-check-windows-x86_64 (1).exe", ""), r"& '.\nikke-check-windows-x86_64 (1).exe' --cli | Out-Host");
-        assert_eq!(ps_command("it's.exe", " 'D:\\x'"), r"& '.\it''s.exe' --cli 'D:\x' | Out-Host");
+        assert_eq!(ps_command("nikke-check-windows-x86_64 (1).exe", "--cli"), r"& '.\nikke-check-windows-x86_64 (1).exe' --cli | Out-Host");
+        assert_eq!(ps_command("it's.exe", "--cli 'D:\\x'"), r"& '.\it''s.exe' --cli 'D:\x' | Out-Host");
     }
 
     #[test]

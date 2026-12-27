@@ -13,7 +13,7 @@
 # An entry missing from a translation shows the English text.
 
 # Command line: nikke-check --help, and errors printed in the terminal.
-cli.usage = NIKKE Launcher Check: 2026년 11월 니케 PC 런처 침해 사고의 흔적을 찾습니다.\n파일을 읽기만 하며, 네트워크에 접속하지 않습니다.\n\n사용법:\n  nikke-check                  창 열기\n  nikke-check PATH             창을 열고 이 폴더 검사\n  nikke-check --cli            이 PC를 빠르게 검사하고 보고서 출력\n  nikke-check --cli --full     전체 검사: 모든 로컬 드라이브의 폴더를 빠짐없이 검사\n  nikke-check --cli PATH...    지정한 폴더만 깊이 제한 없이 검사하고 보고서 출력\n  nikke-check --cli --redact   보고서에서 컴퓨터 이름, 사용자 이름, 에이전트 ID,\n                               홈 폴더를 가림 (모든 --cli 형식에 사용 가능)\n  nikke-check --help           이 도움말 보기\n\n언어:\n  --lang CODE    위의 어느 형식에든 붙이면 창과 보고서의 언어를 정합니다.\n                 지정하지 않으면 운영 체제 언어를 따릅니다.\n                 CODE: {codes}\n\n종료 코드 (--cli):\n  0  흔적 없음\n  1  노출됨 (경고만 있음)\n  2  감염됨 (심각한 흔적 있음)\n  3  니케 설치 폴더나 런처 데이터를 찾지 못함\n  4  잘못된 인수, 또는 읽을 수 없는 폴더\n
+cli.usage = NIKKE Launcher Check: 2026년 11월 니케 PC 런처 침해 사고의 흔적을 찾습니다.\n파일을 읽기만 하며, 네트워크에 접속하지 않습니다.\n\n사용법:\n  nikke-check                  창 열기\n  nikke-check PATH             창을 열고 이 폴더 검사\n  nikke-check --cli            이 PC를 빠르게 검사하고 보고서 출력\n  nikke-check --cli --full     전체 검사: 모든 로컬 드라이브의 폴더를 빠짐없이 검사\n  nikke-check --cli PATH...    지정한 폴더만 깊이 제한 없이 검사하고 보고서 출력\n  nikke-check --cli --redact   보고서에서 컴퓨터 이름, 사용자 이름, 에이전트 ID,\n                               홈 폴더를 가림 (모든 --cli 형식에 사용 가능)\n  nikke-check --cli --december 11월 대신 2026년 12월 문제를 검사\n                               (모든 --cli 형식에 사용 가능)\n  nikke-check --help           이 도움말 보기\n\n언어:\n  --lang CODE    위의 어느 형식에든 붙이면 창과 보고서의 언어를 정합니다.\n                 지정하지 않으면 운영 체제 언어를 따릅니다.\n                 CODE: {codes}\n\n종료 코드 (--cli):\n  0  흔적 없음. --december: 파일이 정상\n  1  노출됨 (경고만 있음)\n  2  감염됨 (심각한 흔적 있음). --december: 아직 런처를 열면 안 됨\n  3  니케 설치 폴더나 런처 데이터를 찾지 못함\n  4  잘못된 인수, 또는 읽을 수 없는 폴더\n
 cli.unknown_argument = 알 수 없는 인수: {arg}
 cli.lang_missing = --lang 뒤에 언어 코드를 적어 주세요: {codes}
 cli.lang_unknown = 알 수 없는 언어 코드입니다: {code}. 사용할 수 있는 코드: {codes}
@@ -26,6 +26,13 @@ cli.error_box = 창을 열 수 없습니다.\n{error}\n\n창 없이 보고서를
 # Top bar, start screen and report header.
 report.read_only = 파일을 읽기만 하며, 네트워크에 접속하지 않습니다.
 report.about = 2026년 9월 27일, 레벨 인피니트 CDN에 있던 파일 4개가 변조되어 니케 PC 런처가 insightjs.com의 스크립트를 불러오게 되었습니다. 이 스크립트는 늦어도 10월 23일부터 원격 제어 에이전트(insight.bundle)를 내려받았습니다. 에이전트는 명령 실행, 파일 열람, 화면 캡처, 브라우저 데이터 수집을 할 수 있습니다. 변조된 파일 중 3개는 11월 3일에 교체되었고, 나머지 1개는 10월 28일에 원래대로 돌아왔지만 일부 CDN 서버는 11월 3일에도 변조된 사본을 내보냈습니다. 레벨 인피니트는 11월 4일에 문제를 해결했다고 밝혔습니다. 이 도구는 로더와 에이전트가 PC에 남긴 흔적을 찾습니다.
+# The two checks of the start screen: a title, a few words, and the text shown for December.
+# Write nikkelauncher[.]com with the brackets in sentences, so that it never becomes a link.
+incident.november.title = 2026년 11월
+incident.november.subject = 런처에 침투한 악성코드
+incident.december.title = 2026년 12월
+incident.december.subject = nikkelauncher[.]com 도메인
+incident.december.about = 2026년 12월 24일, PC 런처가 실행될 때 접속하는 도메인인 nikkelauncher[.]com을 알 수 없는 누군가가 등록했습니다. 이 검사는 이 PC에 있는 니케 런처마다 파일 하나(Launcher\\intl_service\\redirecturl.ini)를 찾아, 파일이 없거나 비어 있으면 알려 줍니다. hosts 파일이 이 도메인을 차단하는지도 확인합니다. 11월 악성코드는 찾지 않습니다.
 # What was scanned ("Scan of: ...", "Scanning ...").
 report.scope.computer = 이 PC
 report.scope.quick = 이 PC (빠른 검사)
@@ -40,6 +47,11 @@ verdict.no_traces.title = 흔적 없음
 verdict.no_traces.summary = 찾아낸 니케 파일에서 악성 스크립트나 에이전트의 흔적이 나오지 않았습니다.
 verdict.not_found.title = 니케를 찾지 못함
 verdict.not_found.summary = 확인한 위치에서 니케 설치 폴더나 런처 데이터를 찾지 못했습니다.
+verdict.not_found.summary_december = 이번에 검사한 위치에서 니케 런처를 찾지 못해 파일을 확인할 수 없었습니다.
+verdict.file_problem.title = 아직 런처를 열지 마세요
+verdict.file_problem.summary = 런처의 redirecturl.ini 파일이 없거나, 비어 있거나, 변경되었거나, 읽을 수 없습니다. 먼저 "대처 방법"의 단계를 따라 하세요.
+verdict.file_ok.title = 파일은 정상입니다
+verdict.file_ok.summary = 이번 검사에서 찾은 모든 니케 런처에 redirecturl.ini 파일이 제대로 있습니다.
 
 # Severity badges of the findings, and the tags of the report ("[CRITICAL]").
 severity.critical = 심각
@@ -60,6 +72,7 @@ group.coverage = 검사 범위
 report.caveat.debug_log = 니케 폴더를 지우거나 다시 설치하면 debug.log도 함께 사라집니다. 다만 런처 데이터의 k2f.agent.state 확인은 debug.log와 관계없이 할 수 있습니다.
 report.caveat.not_proof = 아무것도 나오지 않았다고 해서 PC가 안전하다는 보장은 없습니다.
 report.caveat.no_logs = 에이전트가 실행한 명령은 로그에 남지 않아, 공격자가 실제로 무엇을 했는지는 이 도구로 알 수 없습니다.
+report.caveat.file_versions = 이 검사는 런처 0.0.6.904와 0.0.6.905 버전을 기준으로 만들었습니다. Windows와 Google Play 게임즈 버전에서는 시험해 보지 않았습니다.
 
 # Protection: the hosts file, in Details and in the report.
 hosts.blocked = 차단됨
@@ -109,7 +122,7 @@ report.exposure_item = {what}: {path}
 report.folders_checked = 확인한 폴더:
 report.no_findings = 발견 사항 없음.
 report.protection = 보호 상태 (hosts 파일: {path})
-report.protection_note = 감염 여부와는 별개로, 악성 도메인이 차단되어 있는지 보여 줍니다.
+report.protection_note = 감염 여부와는 별개로, 도메인이 차단되어 있는지 보여 줍니다.
 report.domain_state = {domain}: {state}
 report.limits = 검사의 한계
 report.write_up = 분석 보고서: {url}
@@ -167,6 +180,10 @@ answer.protected.question = 재발에 대비해 차단해 두었나요?
 answer.protected.not_checked = hosts 파일은 확인하지 못했습니다.
 answer.protected.domain = {domain}: hosts 파일에서 {state}.
 answer.protected.ip = hosts 파일로는 IP 주소를 막을 수 없고, 방화벽 설정은 이 도구로 확인할 수 없습니다. 방화벽이나 공유기에서 89.127.233.127과 89.126.250.172를 차단하세요.
+# The answers of the December check.
+answer.file.question = 런처의 파일이 제대로 있나요?
+answer.file.not_november = 이 검사는 악성코드를 찾지 않습니다. 11월 공격은 시작 화면에서 2026년 11월을 선택해 검사하세요.
+answer.blocked.question = 이 PC에서 도메인이 차단되어 있나요?
 
 # The agent runs found in the logs, one line each: "{time}: {what}".
 run.line = {time}: {what}
@@ -204,11 +221,11 @@ common.files_other = 파일 {n}개
 # "What to do": the steps. Each title is followed by its texts.
 step.scan_folder.title = 니케 설치 폴더를 검사하세요
 step.scan_folder.windows = 니케를 다른 드라이브 등 이번에 확인하지 않은 곳에 설치했다면, "폴더 검사..." 버튼으로 그 폴더를 검사하세요. 이 프로그램이 있는 폴더에서 PowerShell로 아래 명령을 실행해도 됩니다. D:\\Games\\NIKKE 부분을 실제 니케 폴더 경로로 바꾸세요.
-step.scan_folder.other = 니케를 다른 드라이브 등 이번에 확인하지 않은 곳에 설치했다면 그 폴더를 검사하세요. 창에서는 "폴더 검사..." 버튼을, 터미널에서는 nikke-check --cli <folder> 명령을 쓰면 됩니다.
+step.scan_folder.other = 니케를 다른 드라이브 등 이번에 확인하지 않은 곳에 설치했다면 그 폴더를 검사하세요. 창에서는 "폴더 검사..." 버튼을, 터미널에서는 nikke-check {cli} <folder> 명령을 쓰면 됩니다.
 step.full_scan.title = 전체 검사를 실행하세요
 step.full_scan.intro = 이번에는 빠른 검사라서 {depth}단계 깊이의 폴더까지만 살펴봤습니다. 니케가 어디 있는지 모르거나 예전에 설치한 니케가 더 깊은 곳에 있을 수 있다면, 모든 로컬 드라이브의 폴더를 빠짐없이 살펴보는 전체 검사를 하세요. 드라이브 용량이 크면 오래 걸릴 수 있습니다.
 step.full_scan.powershell = 이 프로그램이 있는 폴더에서 PowerShell로 실행하세요:
-step.full_scan.terminal = 터미널에서: nikke-check --cli --full
+step.full_scan.terminal = 터미널에서: nikke-check {cli} --full
 step.close.title_launcher = 런처를 종료하세요
 step.close.title_programs = 악성 DLL을 실행 중인 프로그램을 종료하세요
 step.close.launcher = 니케 런처가 실행 중입니다. 런처가 켜져 있는 동안에는 공격자가 이 PC에 명령을 보낼 수 있습니다. 지금 바로 런처를 종료하고 인터넷 연결을 끊으세요.
@@ -273,6 +290,7 @@ step.password.secret = 폐기하고 새로 발급하세요: {what}, {path}.
 step.password.other = 그 밖에 이 PC에 저장된 모든 비밀번호, API 토큰, SSH 키, 지갑.
 step.password.wine = Wine 환경에서는 에이전트가 Wine 프리픽스뿐 아니라 Z: 드라이브를 거쳐 홈 폴더 전체와 런처 프로세스의 환경 변수까지 읽을 수 있었습니다.
 step.block.title_domains = 악성 도메인을 차단하세요
+step.block.title_december = nikkelauncher[.]com을 차단하세요
 step.block.title_ips = 공격자 IP 주소를 차단하세요
 step.block.all_blocked = hosts 파일에서 세 도메인이 모두 차단되어 있습니다.
 step.block.notepad = 시작 메뉴에서 메모장을 검색한 뒤, 메모장을 마우스 오른쪽 버튼으로 클릭하고 "관리자 권한으로 실행"을 선택하세요. 메모장에서 파일 > 열기를 선택하고, 아래 hosts 파일 경로를 파일 이름 칸에 붙여 넣은 뒤 Enter를 누르세요.
@@ -281,6 +299,7 @@ step.block.tee = 터미널에서 아래 명령을 실행하세요. /etc/hosts에
 # Follows the text above, outside macOS.
 step.block.deck = Steam Deck에서 비밀번호를 설정한 적이 없다면 먼저 passwd로 설정하세요.
 step.block.scan_again = 끝나면 다시 검사하세요. "세부 정보" 탭의 "보호 상태"에 각 도메인이 "차단됨"으로 표시됩니다.
+step.block.tested = Linux에서 Wine으로 시험했을 때 이 줄들이 있어도 런처의 로그인 페이지는 정상적으로 열렸습니다. 차단을 풀려면 이 줄들을 지우세요.
 step.block.ips = hosts 파일로는 IP 주소를 막을 수 없습니다. 방화벽이나 공유기에서 89.127.233.127과 89.126.250.172를 차단하세요.
 step.block.firewall = Windows 방화벽 규칙을 추가하려면, 시작 버튼을 마우스 오른쪽 버튼으로 클릭해 터미널(관리자) 또는 Windows PowerShell(관리자)을 연 다음 아래 명령을 실행하세요:
 step.block.macos = macOS에서는 공유기 설정에서 차단하세요.
@@ -294,11 +313,23 @@ step.wait.fixed = 레벨 인피니트는 2026년 11월 4일에 문제를 해결�
 step.wait.evidence = 증거를 남겨 두려면 폴더를 지우기 전에 먼저 검사하거나, 폴더를 다른 곳에 복사해 두세요.
 step.wait.keep_blocked = 공격자가 어떻게 CDN 파일을 바꿀 수 있었는지 아직 밝혀지지 않았으니, 도메인과 IP 주소는 계속 차단해 두세요.
 step.wait.reinstall = 에이전트는 어떤 명령이든 실행할 수 있었으므로, 이 PC가 깨끗한지 확실히 하려면 운영 체제를 새로 설치하는 것이 가장 안전합니다.
+# The steps of the December check.
+step.keep_closed.title = 런처를 계속 닫아 두세요
+step.keep_closed.text = 아래 단계를 마치기 전에는 런처를 열지 마세요. 지금 열려 있다면 닫으세요. nikke_launcher.exe와 tbs_browser.exe가 더 이상 실행 중이 아닌지 확인하세요.
+step.by_hand.title = 파일을 직접 확인하세요
+step.by_hand.text = 이 프로그램이 파일을 읽지 못했습니다. 메모장 같은 텍스트 편집기로 여세요. www.nikkelauncher.com이 적힌 줄이 보이면 파일은 정상입니다. 아무것도 바꾸지 말고 닫으세요. 파일이 없거나 비어 있으면 공식 사이트에서 런처를 받아 다시 설치하세요.
+step.reinstall.title = 런처를 다시 설치하세요
+step.reinstall.text = 설치 프로그램은 니케 공식 사이트에서만 받으세요. 파일을 수정하지 말고, 누구에게서도 복사본을 받지 마세요.
+step.check_again.title = 런처를 열기 전에 다시 검사하세요
+step.check_again.text = 다시 설치하면 파일이 복구되는지 Windows에서는 시험해 보지 않았습니다. 새 검사에서 파일이 정상이라고 나올 때만 런처를 여세요.
+step.blank.title = 런처가 빈 창으로 열리면
+step.blank.text = 바로 닫으세요. 기다리거나 클릭하거나 입력하지 말고, 다시 열기 전에 검사하세요. 빈 창은 다른 원인으로도 뜰 수 있으며, 이 PC가 감염되었다는 뜻은 아닙니다.
 
 # Details: the groups of findings.
 section.proof = 악성코드가 실행된 증거
 section.cleanup = 정리할 항목
 section.signs = 노출 흔적
+section.launcher_file = 런처의 파일
 section.info = 참고 정보
 section.coverage = 확인하지 못한 부분
 
@@ -317,6 +348,7 @@ meaning.legacy_dll = 이전 버전의 에이전트가 이곳에 DLL을 설치했
 meaning.dll_loaded = 지금 이 프로그램에서 악성 DLL이 실행되고 있습니다. 프로그램을 종료하거나 Windows를 다시 시작하기 전까지는 계속 로드된 상태로 남습니다.
 meaning.temp_file = 에이전트가 브라우저 로그인 정보나 화면을 수집하면서 만든 파일입니다.
 meaning.launcher_running = 런처가 켜져 있는 동안 공격자가 명령을 보낼 수 있습니다.
+meaning.launcher_file = 이 파일이 없으면 런처는 중요한 보호 기능을 잃습니다.
 meaning.coverage = 검사 일부를 진행하지 못했습니다. 위 설명을 참고해 조치하세요.
 meaning.info = 참고용이며 판정에는 영향을 주지 않습니다.
 
@@ -365,13 +397,13 @@ secret.ssh = SSH 개인 키
 finding.no_install.title = 니케 설치 폴더를 찾지 못했습니다
 finding.no_install.detail = 런처 데이터는 찾았지만 설치 폴더는 찾지 못해 debug.log와 다운로드 로그는 확인하지 못했습니다. 니케 설치 위치를 알고 있다면 그 폴더를 검사하세요. 창에서는 "폴더 검사..." 버튼을, 명령줄에서는 nikke-check --cli <folder> 명령을 쓰면 됩니다.
 finding.quick_scan.title = 빠른 검사로 진행했습니다
-finding.quick_scan.detail_windows = 런처가 레지스트리에 기록한 설치 경로와 런처 데이터, 각 로컬 드라이브의 최상위부터 {depth}단계 깊이까지의 폴더를 살펴봤습니다. 런처에 기록이 남아 있지 않고 {depth}단계보다 깊은 곳에 있는 니케 폴더는 전체 검사(창의 "전체 검사" 버튼 또는 nikke-check --cli --full)나 "폴더 검사..."로만 찾을 수 있습니다.
-finding.quick_scan.detail_macos = 흔히 쓰는 Wine 프리픽스 폴더와 그 안에 기록된 설치 경로, / 아래 {depth}단계 깊이까지의 폴더를 살펴봤습니다. 런처에 기록이 남아 있지 않고 {depth}단계보다 깊은 곳에 있는 니케 폴더는 전체 검사(창의 "전체 검사" 버튼 또는 nikke-check --cli --full)나 "폴더 검사..."로만 찾을 수 있습니다.
-finding.quick_scan.detail_linux = 흔히 쓰는 Wine 프리픽스 폴더와 그 안에 기록된 설치 경로, 그리고 /, 홈 폴더, /mnt, /media, /run/media 아래 각 드라이브의 {depth}단계 깊이까지 폴더를 살펴봤습니다. 런처에 기록이 남아 있지 않고 {depth}단계보다 깊은 곳에 있는 니케 폴더는 전체 검사(창의 "전체 검사" 버튼 또는 nikke-check --cli --full)나 "폴더 검사..."로만 찾을 수 있습니다.
+finding.quick_scan.detail_windows = 런처가 레지스트리에 기록한 설치 경로와 런처 데이터, 각 로컬 드라이브의 최상위부터 {depth}단계 깊이까지의 폴더를 살펴봤습니다. 런처에 기록이 남아 있지 않고 {depth}단계보다 깊은 곳에 있는 니케 폴더는 전체 검사(창의 "전체 검사" 버튼 또는 nikke-check {cli} --full)나 "폴더 검사..."로만 찾을 수 있습니다.
+finding.quick_scan.detail_macos = 흔히 쓰는 Wine 프리픽스 폴더와 그 안에 기록된 설치 경로, / 아래 {depth}단계 깊이까지의 폴더를 살펴봤습니다. 런처에 기록이 남아 있지 않고 {depth}단계보다 깊은 곳에 있는 니케 폴더는 전체 검사(창의 "전체 검사" 버튼 또는 nikke-check {cli} --full)나 "폴더 검사..."로만 찾을 수 있습니다.
+finding.quick_scan.detail_linux = 흔히 쓰는 Wine 프리픽스 폴더와 그 안에 기록된 설치 경로, 그리고 /, 홈 폴더, /mnt, /media, /run/media 아래 각 드라이브의 {depth}단계 깊이까지 폴더를 살펴봤습니다. 런처에 기록이 남아 있지 않고 {depth}단계보다 깊은 곳에 있는 니케 폴더는 전체 검사(창의 "전체 검사" 버튼 또는 nikke-check {cli} --full)나 "폴더 검사..."로만 찾을 수 있습니다.
 finding.unreadable.title = 일부 폴더를 읽지 못했습니다
 finding.unreadable.detail = 해당 폴더는 열 권한이 없어 안을 확인하지 못했습니다. macOS에서는 시스템 설정 > 개인정보 보호 및 보안에서 터미널(또는 이 도구를 실행한 앱)에 전체 디스크 접근 권한을 준 뒤 다시 검사하세요. 다른 시스템에서는 이 폴더를 읽을 수 있는 계정으로 다시 검사하세요.
 finding.network.title = 네트워크 드라이브는 검사하지 않았습니다
-finding.network.detail = PC 검사는 네트워크 드라이브와 원격 마운트를 건너뜁니다. 읽기가 느리고, 연결이 끊긴 드라이브 때문에 검사가 멈출 수 있어서입니다. 니케를 이런 드라이브에 설치했다면 "폴더 검사..." 또는 nikke-check --cli <folder>로 검사하세요.
+finding.network.detail = PC 검사는 네트워크 드라이브와 원격 마운트를 건너뜁니다. 읽기가 느리고, 연결이 끊긴 드라이브 때문에 검사가 멈출 수 있어서입니다. 니케를 이런 드라이브에 설치했다면 "폴더 검사..." 또는 nikke-check {cli} <folder>로 검사하세요.
 finding.log_server.title = {file}에 에이전트 서버 주소가 기록되어 있습니다
 finding.log_server.detail = {file}에 analytics.insightjs.com 또는 insight.bundle이 기록되어 있습니다. 이 서버가 에이전트를 내려보내므로, 런처가 에이전트를 요청하는 단계까지는 진행되었다는 뜻입니다.
 finding.log_mention.title = {file}에 insightjs가 기록되어 있습니다
@@ -439,6 +471,17 @@ finding.launcher_running.title = 니케 런처가 지금 실행 중입니다
 finding.launcher_running.detail = 지금 바로 런처를 종료하고(종료되지 않으면 프로세스를 강제로 끝내세요) 인터넷 연결을 끊으세요. 런처가 켜져 있는 동안에는 공격자가 이 PC에 명령을 보낼 수 있습니다.
 finding.launcher_running_clean.title = 니케 런처가 실행 중입니다
 finding.launcher_running_clean.detail = 런처가 실행 중이지만 에이전트 흔적은 나오지 않았습니다. 참고용으로 표시합니다.
+# The launcher file of the December check.
+finding.file_fine.title = redirecturl.ini가 정상입니다
+finding.file_fine.detail = 파일이 있고 www.nikkelauncher.com이 적힌 줄도 있습니다. 파일을 바꾸지 마세요.
+finding.file_missing.title = redirecturl.ini가 없습니다
+finding.file_empty.title = redirecturl.ini가 비어 있습니다
+finding.file_changed.title = redirecturl.ini에 있어야 할 줄이 없습니다
+finding.file_bad.detail = 런처를 열지 마세요. 공식 사이트에서 받아 다시 설치한 뒤 다시 검사하세요.
+finding.file_unreadable.title = redirecturl.ini를 읽지 못했습니다
+finding.file_unreadable.detail = 이 프로그램이 파일을 읽지 못했습니다. 파일을 직접 확인하기 전에는 런처를 열지 마세요.
+finding.no_launcher.title = 이 폴더에는 런처 프로그램이 없습니다
+finding.no_launcher.detail = 이 폴더에는 런처 로그가 있지만 nikke_launcher.exe가 없습니다. 여기에는 열 런처가 없으므로 파일을 확인하지 않았습니다.
 finding.dll_loaded.title = 자동 실행 장치의 DLL이 지금 로드되어 있습니다
 finding.dll_loaded.detail = 해당 프로그램에 악성 platform_experience_helper.dll이 로드되어 있습니다. 프로그램이 종료될 때까지 파일이 잠겨 있고, HKCU 키가 남아 있으면 Chrome을 다음에 켤 때 이 DLL이 다시 로드됩니다. 레지스트리 키 삭제, Windows 다시 시작, DLL 폴더 삭제 순서로 진행하세요.
 
@@ -503,7 +546,7 @@ ui.notice.save_failed_plain = 보고서를 저장하지 못했습니다.
 ui.notice.open_failed = 열지 못했습니다: {error}
 ui.notice.open_failed_plain = 열지 못했습니다.
 # Start screen. The helper's speech bubble comes first.
-ui.home.hint = 안녕하세요, MotherSphere예요. "이 PC 검사" 버튼부터 눌러 보세요. 이 도구는 파일을 읽기만 할 뿐, 아무것도 지우지 않고 인터넷으로 아무것도 보내지 않아요.
+ui.home.hint = 안녕하세요, MotherSphere예요. 11월이나 12월을 고른 다음 "이 PC 검사" 버튼부터 눌러 보세요. 이 도구는 파일을 읽기만 할 뿐, 아무것도 지우지 않고 인터넷으로 아무것도 보내지 않아요.
 ui.home.title = 아직 검사 전입니다
 ui.home.computer = PC 검사
 ui.home.quick_windows = 런처가 레지스트리에 기록한 설치 경로, 사용자 프로필, 런처 데이터와 함께 각 로컬 드라이브의 5단계 깊이까지 폴더를 살펴봅니다. 보통 몇 초면 끝납니다.
@@ -513,7 +556,7 @@ ui.home.full = 전체 검사는 모든 로컬 드라이브의 폴더를 빠짐�
 ui.home.folder = 폴더 검사
 ui.home.folder_text = 선택한 폴더와 그 안의 모든 항목을 검사합니다. 안에 Wine 프리픽스가 있으면 함께 검사합니다.
 ui.home.drop = 폴더를 이 창에 끌어다 놓아도 됩니다.
-ui.home.no_dialog = 폴더 선택 창이 열리지 않으면 터미널에서 nikke-check --cli <folder>를 실행하세요.
+ui.home.no_dialog = 폴더 선택 창이 열리지 않으면 터미널에서 nikke-check {cli} <folder>를 실행하세요.
 # Scan screen.
 ui.scan.title = 검사 중: {target}
 ui.scan.elapsed = 경과 시간
@@ -529,7 +572,7 @@ ui.tile.folders = 폴더
 ui.tile.locations = 찾은 위치
 ui.tile.findings = 지금까지 발견한 흔적
 ui.failed.windows = 내부 오류로 검사가 중단되었습니다. 다시 시도하거나, 이 프로그램이 있는 폴더에서 PowerShell로 다음 명령을 실행하면 보고서를 볼 수 있습니다: {command}
-ui.failed.other = 내부 오류로 검사가 중단되었습니다. 다시 시도하거나, 터미널에서 nikke-check --cli를 실행하면 보고서를 볼 수 있습니다.
+ui.failed.other = 내부 오류로 검사가 중단되었습니다. 다시 시도하거나, 터미널에서 nikke-check {cli}를 실행하면 보고서를 볼 수 있습니다.
 # Result screen.
 ui.happened.payload_build = 페이로드 빌드
 ui.happened.agent_runs = 로그에 남은 에이전트 실행 기록
@@ -538,6 +581,7 @@ ui.todo.note = 아래 단계는 이번 검사 결과에 맞춰 진행 순서대�
 # Shown when the window is closed before the What to do tab was opened, on an Infected or Exposed result.
 ui.close.title = 아직 대처 방법을 확인하지 않았습니다
 ui.close.text = "대처 방법" 탭에서 무엇을 정리하고 어떤 비밀번호를 바꿔야 하는지 확인할 수 있습니다.
+ui.close.text_december = "대처 방법" 탭에서 런처를 다시 열기 전에 무엇을 해야 하는지 확인할 수 있습니다.
 ui.close.anyway = 그래도 닫기
 ui.tile.critical = 심각
 ui.tile.warnings = 경고
@@ -546,7 +590,7 @@ ui.tile.duration = 소요 시간
 ui.details.checked = 확인한 항목: {summary}. 검사 대상: {scope}.
 # A section title and its number of findings: "Information (3)".
 ui.details.section_count = {title} ({n})
-ui.details.hosts = hosts 파일: {path}. 감염 여부와는 별개로, 악성 도메인이 차단되어 있는지 보여 줍니다.
+ui.details.hosts = hosts 파일: {path}. 감염 여부와는 별개로, 도메인이 차단되어 있는지 보여 줍니다.
 ui.details.protection = 보호 상태
 ui.details.limits = 검사의 한계
 ui.details.locations = 확인한 위치

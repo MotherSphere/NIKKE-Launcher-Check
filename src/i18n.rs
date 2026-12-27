@@ -291,7 +291,8 @@ mod tests {
     /// en.txt are the same set: none missing, none unused.
     #[test]
     fn i18n_every_key_is_used_and_defined() {
-        const SOURCES: [&str; 13] = [
+        const SOURCES: [&str; 14] = [
+            include_str!("december.rs"),
             include_str!("exposure.rs"),
             include_str!("guide.rs"),
             include_str!("hsts.rs"),
@@ -306,8 +307,8 @@ mod tests {
             include_str!("timeline.rs"),
             include_str!("ui.rs"),
         ];
-        const SPACES: [&str; 22] = [
-            "answer", "build", "cli", "common", "details", "evidence", "exposure", "finding", "group", "hosts", "kind",
+        const SPACES: [&str; 23] = [
+            "answer", "build", "cli", "common", "details", "evidence", "exposure", "finding", "group", "hosts", "incident", "kind",
             "meaning", "open", "report", "run", "secret", "section", "severity", "step", "time", "ui", "verdict",
         ];
         let english: HashSet<&str> = entries(LANGS[0].3).map(|e| e.unwrap().0).collect();

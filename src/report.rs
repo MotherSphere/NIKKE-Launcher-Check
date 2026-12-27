@@ -3,10 +3,11 @@
 
 use std::fmt::Write;
 
+use crate::december;
 use crate::guide::{self, Action, Part, Section};
 use crate::i18n::{Lang, msg, tr};
 use crate::locate::TargetKind;
-use crate::scan::{COMPUTER_SCOPE, Finding, FindingKind, Group, HostsStatus, ScanResult, Verdict};
+use crate::scan::{COMPUTER_SCOPE, Finding, FindingKind, Group, HostsStatus, Incident, ScanResult, Verdict};
 
 pub const APP_NAME: &str = "NIKKE Launcher Check";
 pub const GIST_URL: &str = "https://gist.github.com/MotherSphere/d6c049a09ba8ac3085c51ee9df24a4e5";
@@ -20,8 +21,25 @@ pub fn scope(r: &ScanResult, lang: Lang) -> String {
     }
 }
 
-pub fn caveats(lang: Lang) -> [&'static str; 3] {
-    ["report.caveat.debug_log", "report.caveat.not_proof", "report.caveat.no_logs"].map(|k| tr(lang, k))
+pub fn caveats(incident: Incident, lang: Lang) -> Vec<&'static str> {
+    let keys: &[&'static str] = match incident {
+        Incident::November => &["report.caveat.debug_log", "report.caveat.not_proof", "report.caveat.no_logs"],
+        Incident::December => &["answer.file.not_november", "report.caveat.file_versions"],
+    };
+    keys.iter().map(|k| tr(lang, k)).collect()
+}
+
+/// "November 2026 - Malware in the launcher".
+pub fn check_name(incident: Incident, lang: Lang) -> String {
+    format!("{} - {}", incident.title(lang), incident.subject(lang))
+}
+
+/// The page that explains what was checked.
+pub fn write_up(incident: Incident) -> &'static str {
+    match incident {
+        Incident::November => GIST_URL,
+        Incident::December => december::GUIDE_URL,
+    }
 }
 
 pub fn headline(verdict: Verdict, lang: Lang) -> &'static str {
@@ -32,18 +50,23 @@ pub fn headline(verdict: Verdict, lang: Lang) -> &'static str {
             Verdict::Exposed => "verdict.exposed.title",
             Verdict::NoTraces => "verdict.no_traces.title",
             Verdict::NotFound => "verdict.not_found.title",
+            Verdict::FileProblem => "verdict.file_problem.title",
+            Verdict::FileOk => "verdict.file_ok.title",
         },
     )
 }
 
-pub fn summary(verdict: Verdict, lang: Lang) -> &'static str {
+pub fn summary(r: &ScanResult, lang: Lang) -> &'static str {
     tr(
         lang,
-        match verdict {
+        match r.verdict {
             Verdict::Infected => "verdict.infected.summary",
             Verdict::Exposed => "verdict.exposed.summary",
             Verdict::NoTraces => "verdict.no_traces.summary",
+            Verdict::NotFound if r.incident == Incident::December => "verdict.not_found.summary_december",
             Verdict::NotFound => "verdict.not_found.summary",
+            Verdict::FileProblem => "verdict.file_problem.summary",
+            Verdict::FileOk => "verdict.file_ok.summary",
         },
     )
 }
@@ -94,7 +117,7 @@ pub fn checked_summary(r: &ScanResult, lang: Lang) -> String {
     let parts: Vec<String> = kinds
         .iter()
         .filter_map(|(kind, one, many)| {
-            let n = r.targets.iter().filter(|t| t.kind == *kind).count();
+            let n = r.checked().filter(|t| t.kind == *kind).count();
             (n > 0).then(|| msg(if n == 1 { one } else { many }).arg("n", n.to_string()).render(lang))
         })
         .collect();
@@ -156,11 +179,12 @@ pub fn render(r: &ScanResult, lang: Lang) -> String {
     let mut out = String::new();
     let o = &mut out;
     let _ = writeln!(o, "{APP_NAME} {}", env!("CARGO_PKG_VERSION"));
+    let _ = writeln!(o, "{}", check_name(r.incident, lang));
     let _ = writeln!(o, "{}", msg("report.scan_of").arg("scope", scope(r, lang)).render(lang));
     let _ = writeln!(o, "{}", msg("report.started").arg("time", r.started.as_str()).render(lang));
     let _ = writeln!(o);
     let _ = writeln!(o, "{}", msg("report.verdict").arg("verdict", headline(r.verdict, lang).to_uppercase()).render(lang));
-    let _ = writeln!(o, "{}", summary(r.verdict, lang));
+    let _ = writeln!(o, "{}", summary(r, lang));
     let _ = writeln!(o);
 
     let _ = writeln!(o, "{}", t("report.what_happened"));
@@ -214,7 +238,7 @@ pub fn render(r: &ScanResult, lang: Lang) -> String {
 
     let _ = writeln!(o, "{}", t("report.details"));
     let _ = writeln!(o, "  {}", msg("report.locations_checked").arg("summary", checked_summary(r, lang)).render(lang));
-    for target in &r.targets {
+    for target in r.checked() {
         let _ = writeln!(o, "    [{}] {}", target.kind.label(lang), target.path.display());
     }
     for s in Section::ALL {
@@ -274,15 +298,17 @@ pub fn render(r: &ScanResult, lang: Lang) -> String {
             }
         }
         let _ = writeln!(o, "  {}", t("hosts.note"));
-        let _ = writeln!(o, "  {}", t("hosts.ip_note"));
+        if r.incident == Incident::November {
+            let _ = writeln!(o, "  {}", t("hosts.ip_note"));
+        }
         let _ = writeln!(o);
     }
 
     let _ = writeln!(o, "{}", t("report.limits"));
-    for c in caveats(lang) {
+    for c in caveats(r.incident, lang) {
         let _ = writeln!(o, "  - {c}");
     }
-    let _ = writeln!(o, "  {}", msg("report.write_up").arg("url", GIST_URL).render(lang));
+    let _ = writeln!(o, "  {}", msg("report.write_up").arg("url", write_up(r.incident)).render(lang));
     let _ = writeln!(o);
     let _ = writeln!(o, "{}", msg("report.scan_stats").arg("stats", stats_line(r, lang)).render(lang));
     out

@@ -13,7 +13,7 @@
 # An entry missing from a translation shows the English text.
 
 # Command line: nikke-check --help, and errors printed in the terminal.
-cli.usage = NIKKE Launcher Check: 2026 年 11 月の NIKKE PC ランチャー侵害の痕跡を調べます。\n読み取り専用です。ネットワークにはアクセスしません。\n\n使い方:\n  nikke-check                  ウィンドウを開きます\n  nikke-check PATH             ウィンドウを開き、このフォルダーをスキャンします\n  nikke-check --cli            このコンピューターをクイック スキャンし、\n                               レポートを出力します\n  nikke-check --cli --full     フル スキャン: すべてのローカル ドライブの\n                               すべてのフォルダーを開きます\n  nikke-check --cli PATH...    指定したフォルダーだけを全階層までスキャンし、\n                               レポートを出力します\n  nikke-check --cli --redact   レポート内のコンピューター名、ユーザー名、\n                               エージェント ID、ホーム フォルダーを置き換えます\n                               (--cli のどの形式でも使えます)\n  nikke-check --help           このヘルプを表示します\n\n言語:\n  --lang CODE    上のどの形式にも追加でき、ウィンドウとレポートの言語を\n                 設定します。指定しない場合は、システムの言語が自動的に使われます。\n                 CODE: {codes}\n\n終了コード (--cli):\n  0  痕跡は見つかりませんでした\n  1  危険にさらされました (警告のみ)\n  2  感染しています (重大な痕跡)\n  3  NIKKE のインストールもランチャー データも見つかりませんでした\n  4  引数が無効か、読み取れないフォルダーがあります\n
+cli.usage = NIKKE Launcher Check: 2026 年 11 月の NIKKE PC ランチャー侵害の痕跡を調べます。\n読み取り専用です。ネットワークにはアクセスしません。\n\n使い方:\n  nikke-check                  ウィンドウを開きます\n  nikke-check PATH             ウィンドウを開き、このフォルダーをスキャンします\n  nikke-check --cli            このコンピューターをクイック スキャンし、\n                               レポートを出力します\n  nikke-check --cli --full     フル スキャン: すべてのローカル ドライブの\n                               すべてのフォルダーを開きます\n  nikke-check --cli PATH...    指定したフォルダーだけを全階層までスキャンし、\n                               レポートを出力します\n  nikke-check --cli --redact   レポート内のコンピューター名、ユーザー名、\n                               エージェント ID、ホーム フォルダーを置き換えます\n                               (--cli のどの形式でも使えます)\n  nikke-check --cli --december 代わりに 2026 年 12 月の問題を調べます\n                               (--cli のどの形式でも使えます)\n  nikke-check --help           このヘルプを表示します\n\n言語:\n  --lang CODE    上のどの形式にも追加でき、ウィンドウとレポートの言語を\n                 設定します。指定しない場合は、システムの言語が自動的に使われます。\n                 CODE: {codes}\n\n終了コード (--cli):\n  0  痕跡は見つかりませんでした。--december の場合: ファイルは正常です\n  1  危険にさらされました (警告のみ)\n  2  感染しています (重大な痕跡)。--december の場合: まだランチャーを開かないでください\n  3  NIKKE のインストールもランチャー データも見つかりませんでした\n  4  引数が無効か、読み取れないフォルダーがあります\n
 cli.unknown_argument = 不明な引数です: {arg}
 cli.lang_missing = --lang には言語コードが必要です: {codes}
 cli.lang_unknown = 不明な言語コードです: {code}。次のいずれかを使ってください: {codes}
@@ -26,6 +26,13 @@ cli.error_box = ウィンドウを開けませんでした:\n{error}\n\nウィ�
 # Top bar, start screen and report header.
 report.read_only = 読み取り専用です。ネットワークにはアクセスしません。
 report.about = 2026 年 9 月 27 日、Level Infinite の CDN 上にある 4 つのファイルが書き換えられ、NIKKE PC ランチャー内で insightjs.com のスクリプトを読み込むようになりました。遅くとも 2026 年 10 月 23 日から、このスクリプトはリモート アクセス エージェント (insight.bundle) をダウンロードしていました。このエージェントは、コマンドの実行、ファイルの読み取り、スクリーンショットの撮影、ブラウザー データの収集ができます。4 つのうち 3 つのファイルは 11 月 3 日に置き換えられました。残りの 1 つは 10 月 28 日に修正されましたが、11 月 3 日の時点でも一部の CDN サーバーが古いファイルを配信していました。Level Infinite は 11 月 4 日に修正を確認しました。このツールは、ローダーとエージェントがディスクに残す痕跡を調べます。
+# The two checks of the start screen: a title, a few words, and the text shown for December.
+# Write nikkelauncher[.]com with the brackets in sentences, so that it never becomes a link.
+incident.november.title = 2026 年 11 月
+incident.november.subject = ランチャーに入り込んだマルウェア
+incident.december.title = 2026 年 12 月
+incident.december.subject = nikkelauncher[.]com ドメイン
+incident.december.about = 2026 年 12 月 24 日、PC 版ランチャーが起動時に接続するドメイン nikkelauncher[.]com が、何者かによって登録されました。このチェックは、このコンピューターにある各 NIKKE ランチャーで 1 つのファイル Launcher\\intl_service\\redirecturl.ini を調べ、ファイルがない場合や空の場合にお知らせします。hosts ファイルがこのドメインをブロックしているかも確認します。11 月のマルウェアは調べません。
 # What was scanned ("Scan of: ...", "Scanning ...").
 report.scope.computer = このコンピューター
 report.scope.quick = このコンピューター (クイック スキャン)
@@ -40,6 +47,11 @@ verdict.no_traces.title = 痕跡は見つかりませんでした
 verdict.no_traces.summary = このスキャンで見つかった NIKKE のファイルに、悪意のあるスクリプトやエージェントの痕跡は見つかりませんでした。
 verdict.not_found.title = NIKKE が見つかりませんでした
 verdict.not_found.summary = このスキャンで調べた場所に、NIKKE のインストールもランチャー データも見つかりませんでした。
+verdict.not_found.summary_december = このスキャンが調べた場所には NIKKE ランチャーが見つからなかったため、ファイルを確認できませんでした。
+verdict.file_problem.title = まだランチャーを開かないでください
+verdict.file_problem.summary = ランチャーのファイル redirecturl.ini がない、空である、変更されている、または読み取れない状態です。先に「対処方法」の手順を行ってください。
+verdict.file_ok.title = ファイルは正常です
+verdict.file_ok.summary = このスキャンで見つかったすべての NIKKE ランチャーで、redirecturl.ini は正常です。
 
 # Severity badges of the findings, and the tags of the report ("[CRITICAL]").
 severity.critical = 重大
@@ -60,6 +72,7 @@ group.coverage = スキャンの範囲
 report.caveat.debug_log = debug.log は、NIKKE フォルダーを削除または再インストールすると失われます。ランチャー データにある k2f.agent.state のチェックは、debug.log に依存しません。
 report.caveat.not_proof = 何も見つからなくても、このコンピューターが感染していないことの証明にはなりません。
 report.caveat.no_logs = エージェントが実行したコマンドはログに残らないため、攻撃者が何をしたかはこのツールではわかりません。
+report.caveat.file_versions = このチェックは、ランチャーのバージョン 0.0.6.904 と 0.0.6.905 をもとに作りました。Windows と Google Play Games 版では試していません。
 
 # Protection: the hosts file, in Details and in the report.
 hosts.blocked = ブロック済み
@@ -167,6 +180,10 @@ answer.protected.question = 次回に備えて保護されていますか?
 answer.protected.not_checked = hosts ファイルは確認していません。
 answer.protected.domain = {domain}: {state} (hosts ファイル)。
 answer.protected.ip = hosts ファイルでは IP アドレスをブロックできず、このスキャンではファイアウォールを確認できません。89.127.233.127 と 89.126.250.172 をファイアウォールまたはルーターでブロックしてください。
+# The answers of the December check.
+answer.file.question = ランチャーの redirecturl.ini は正常ですか?
+answer.file.not_november = このチェックはマルウェアを調べません。11 月の攻撃については、開始画面で「2026 年 11 月」を選んでください。
+answer.blocked.question = このコンピューターでドメインはブロックされていますか?
 
 # The agent runs found in the logs, one line each: "{time}: {what}".
 run.line = {time}: {what}
@@ -204,11 +221,11 @@ common.files_other = {n} 個のファイル
 # "What to do": the steps. Each title is followed by its texts.
 step.scan_folder.title = NIKKE がインストールされているフォルダーをスキャンする
 step.scan_folder.windows = 別のドライブなど、このスキャンで調べていない場所に NIKKE がインストールされている場合は、「フォルダーをスキャン...」でそのフォルダーをスキャンしてください。このプログラムがあるフォルダーから PowerShell で次のコマンドを実行しても、同じようにスキャンできます。D:\\Games\\NIKKE の部分は、実際の NIKKE フォルダーに置き換えてください。
-step.scan_folder.other = 別のドライブなど、このスキャンで調べていない場所に NIKKE がインストールされている場合は、そのフォルダーをスキャンしてください。ウィンドウでは「フォルダーをスキャン...」、ターミナルでは nikke-check --cli <folder> を使います。
+step.scan_folder.other = 別のドライブなど、このスキャンで調べていない場所に NIKKE がインストールされている場合は、そのフォルダーをスキャンしてください。ウィンドウでは「フォルダーをスキャン...」、ターミナルでは nikke-check {cli} <folder> を使います。
 step.full_scan.title = フル スキャンを実行する
 step.full_scan.intro = 今回はクイック スキャンで、フォルダーを {depth} 階層までしか開いていません。NIKKE の場所がわからない場合や、古いコピーがもっと深い場所にある可能性がある場合は、すべてのローカル ドライブのすべてのフォルダーを開くフル スキャンを使ってください。大容量のドライブでは長い時間がかかることがあります。
 step.full_scan.powershell = このプログラムがあるフォルダーから PowerShell で実行します:
-step.full_scan.terminal = ターミナルで実行します: nikke-check --cli --full
+step.full_scan.terminal = ターミナルで実行します: nikke-check {cli} --full
 step.close.title_launcher = ランチャーを閉じる
 step.close.title_programs = マルウェアを実行しているプログラムを閉じる
 step.close.launcher = NIKKE ランチャーが実行中です。実行中は、攻撃者がこのコンピューターにコマンドを送れます。今すぐランチャーを閉じ、このコンピューターをネットワークから切断してください。
@@ -273,6 +290,7 @@ step.password.secret = 失効させて新しいものに置き換える: {what}�
 step.password.other = このコンピューターに保存されているその他のパスワード、API トークン、SSH キー、ウォレット。
 step.password.wine = Wine では、エージェントは Wine プレフィックスだけでなく、Z: ドライブを通じてホーム フォルダー全体と、ランチャー プロセスの環境変数も読み取ることができました。
 step.block.title_domains = ドメインをブロックする
+step.block.title_december = nikkelauncher[.]com をブロックする
 step.block.title_ips = 攻撃者の IP アドレスをブロックする
 step.block.all_blocked = hosts ファイルで 3 つのドメインがブロックされています。
 step.block.notepad = スタート メニューを開き、「メモ帳」と入力して、表示されたメモ帳を右クリックし、「管理者として実行」を選びます。メモ帳で「ファイル」>「開く」を選び、下の hosts ファイルのパスを「ファイル名」ボックスに貼り付けて Enter キーを押します。
@@ -281,6 +299,7 @@ step.block.tee = ターミナルで次のコマンドを実行します。/etc/h
 # Follows the text above, outside macOS.
 step.block.deck = Steam Deck でパスワードを一度も設定したことがない場合は、先に passwd で設定してください。
 step.block.scan_again = その後、もう一度スキャンしてください。「詳細」の「保護」に、各ドメインがブロック済みと表示されます。
+step.block.tested = Linux と Wine でのテストでは、この行を追加してもランチャーのログイン ページは普通に開きました。ブロックを解除するには、追加した行を削除してください。
 step.block.ips = hosts ファイルでは IP アドレスをブロックできません。89.127.233.127 と 89.126.250.172 をファイアウォールまたはルーターでブロックしてください。
 step.block.firewall = Windows ファイアウォールの規則を追加するには、スタート ボタンを右クリックし、「ターミナル (管理者)」または「Windows PowerShell (管理者)」を選んで、次のコマンドを実行します:
 step.block.macos = macOS では、ルーターの設定でブロックしてください。
@@ -294,11 +313,23 @@ step.wait.fixed = Level Infinite は 2026 年 11 月 4 日に修正を確認し�
 step.wait.evidence = 証拠を残す場合は、先にチェックを済ませるか、削除する前にフォルダーを別の場所にコピーしてください。
 step.wait.keep_blocked = ドメインと IP アドレスはブロックしたままにしてください。攻撃者が CDN への書き込み権限をどのように得たのかは、まだわかっていません。
 step.wait.reinstall = エージェントは任意のコマンドを実行できたため、このコンピューターが感染していないと確実に言うには、OS を再インストールするのが最も安全な方法です。
+# The steps of the December check.
+step.keep_closed.title = ランチャーを閉じたままにする
+step.keep_closed.text = 下の手順が終わるまで、ランチャーを開かないでください。今開いている場合は閉じてください。nikke_launcher.exe と tbs_browser.exe が動いていないことを確認してください。
+step.by_hand.title = ファイルを自分で確認する
+step.by_hand.text = このプログラムはファイルを読み取れませんでした。メモ帳などのテキスト エディターで開いてください。www.nikkelauncher.com を含む行があれば、ファイルは正常です。何も変更せずに閉じてください。ファイルがない場合や空の場合は、公式サイトからランチャーを再インストールしてください。
+step.reinstall.title = ランチャーを再インストールする
+step.reinstall.text = インストーラーは NIKKE の公式サイトからのみダウンロードしてください。ファイルを編集しないでください。また、誰からもコピーを受け取らないでください。
+step.check_again.title = ランチャーを開く前にもう一度スキャンする
+step.check_again.text = 再インストールでファイルが元に戻るかどうかは、Windows ではテストしていません。新しいスキャンでファイルが正常と表示されてから、ランチャーを開いてください。
+step.blank.title = ランチャーが空白のウィンドウで開いた場合
+step.blank.text = すぐに閉じてください。待ったり、クリックしたり、入力したりせず、次に開く前にもう一度スキャンしてください。空白のウィンドウには他の原因もあり、このコンピューターが感染しているという意味ではありません。
 
 # Details: the groups of findings.
 section.proof = マルウェアが実行された証拠
 section.cleanup = 削除が必要なもの
 section.signs = 危険にさらされた形跡
+section.launcher_file = ランチャーのファイル
 section.info = 情報
 section.coverage = このスキャンで確認できなかったこと
 
@@ -317,6 +348,7 @@ meaning.legacy_dll = 以前のバージョンのエージェントが、ここ�
 meaning.dll_loaded = これらのプログラムは現在、マルウェアの DLL を実行しています。プログラムが終了するか Windows が再起動するまで、Windows は DLL を読み込んだままにします。
 meaning.temp_file = エージェントがブラウザーの資格情報を収集したり、スクリーンショットを撮影したりしたときに、これらのファイルを書き込みました。
 meaning.launcher_running = ランチャーが実行されている間、攻撃者はランチャーにコマンドを送れます。
+meaning.launcher_file = このファイルがないと、ランチャーは重要な保護を失います。
 meaning.coverage = このスキャンの一部を実行できませんでした。対処方法は上の説明に書かれています。
 meaning.info = 参考情報です。判定には影響しません。
 
@@ -365,13 +397,13 @@ secret.ssh = SSH の秘密鍵
 finding.no_install.title = NIKKE のインストール フォルダーが見つかりませんでした
 finding.no_install.detail = ランチャー データは見つかりましたが、インストール フォルダーが見つからなかったため、debug.log とダウンロード ログは確認していません。NIKKE のインストール先がわかる場合は、そのフォルダーをスキャンしてください。ウィンドウでは「フォルダーをスキャン...」、コマンドでは nikke-check --cli <folder> を使います。
 finding.quick_scan.title = 今回はクイック スキャンでした
-finding.quick_scan.detail_windows = ランチャーがレジストリに記録しているインストール パス、ランチャー データ、各ローカル ドライブのルートから {depth} 階層下までのすべてのフォルダーを読み取りました。{depth} 階層より深い場所にあり、ランチャーに記録されなくなった NIKKE フォルダーは、フル スキャン (ウィンドウの「フル スキャン」、または nikke-check --cli --full) か「フォルダーをスキャン...」でしか見つかりません。
-finding.quick_scan.detail_macos = 一般的な Wine プレフィックスのフォルダー、それらのプレフィックスに記録されているインストール パス、/ から {depth} 階層下までのすべてのフォルダーを読み取りました。{depth} 階層より深い場所にあり、ランチャーに記録されなくなった NIKKE フォルダーは、フル スキャン (ウィンドウの「フル スキャン」、または nikke-check --cli --full) か「フォルダーをスキャン...」でしか見つかりません。
-finding.quick_scan.detail_linux = 一般的な Wine プレフィックスのフォルダー、それらのプレフィックスに記録されているインストール パス、そして /、ホーム フォルダー、および /mnt、/media、/run/media の下にある各ドライブのそれぞれから {depth} 階層下までのすべてのフォルダーを読み取りました。{depth} 階層より深い場所にあり、ランチャーに記録されなくなった NIKKE フォルダーは、フル スキャン (ウィンドウの「フル スキャン」、または nikke-check --cli --full) か「フォルダーをスキャン...」でしか見つかりません。
+finding.quick_scan.detail_windows = ランチャーがレジストリに記録しているインストール パス、ランチャー データ、各ローカル ドライブのルートから {depth} 階層下までのすべてのフォルダーを読み取りました。{depth} 階層より深い場所にあり、ランチャーに記録されなくなった NIKKE フォルダーは、フル スキャン (ウィンドウの「フル スキャン」、または nikke-check {cli} --full) か「フォルダーをスキャン...」でしか見つかりません。
+finding.quick_scan.detail_macos = 一般的な Wine プレフィックスのフォルダー、それらのプレフィックスに記録されているインストール パス、/ から {depth} 階層下までのすべてのフォルダーを読み取りました。{depth} 階層より深い場所にあり、ランチャーに記録されなくなった NIKKE フォルダーは、フル スキャン (ウィンドウの「フル スキャン」、または nikke-check {cli} --full) か「フォルダーをスキャン...」でしか見つかりません。
+finding.quick_scan.detail_linux = 一般的な Wine プレフィックスのフォルダー、それらのプレフィックスに記録されているインストール パス、そして /、ホーム フォルダー、および /mnt、/media、/run/media の下にある各ドライブのそれぞれから {depth} 階層下までのすべてのフォルダーを読み取りました。{depth} 階層より深い場所にあり、ランチャーに記録されなくなった NIKKE フォルダーは、フル スキャン (ウィンドウの「フル スキャン」、または nikke-check {cli} --full) か「フォルダーをスキャン...」でしか見つかりません。
 finding.unreadable.title = 読み取れないフォルダーがありました
 finding.unreadable.detail = これらのフォルダーを開く権限がスキャンになかったため、中身は確認していません。macOS では、「システム設定」>「プライバシーとセキュリティ」で、ターミナル (またはこのツールを起動したアプリ) に「フルディスクアクセス」を許可してから、もう一度スキャンしてください。それ以外の OS では、これらのフォルダーを読み取れるユーザーとしてもう一度スキャンしてください。
 finding.network.title = ネットワーク ドライブはスキャンしていません
-finding.network.detail = コンピューターのスキャンでは、ネットワーク ドライブとリモート マウントをスキップします。読み取りに時間がかかり、接続が切れているとスキャンが止まることがあるためです。そこに NIKKE がインストールされている場合は、「フォルダーをスキャン...」または nikke-check --cli <folder> でスキャンしてください。
+finding.network.detail = コンピューターのスキャンでは、ネットワーク ドライブとリモート マウントをスキップします。読み取りに時間がかかり、接続が切れているとスキャンが止まることがあるためです。そこに NIKKE がインストールされている場合は、「フォルダーをスキャン...」または nikke-check {cli} <folder> でスキャンしてください。
 finding.log_server.title = {file} にエージェント サーバーの名前があります
 finding.log_server.detail = {file} に analytics.insightjs.com または insight.bundle が記録されています。このサーバーはエージェントを配信するため、ランチャーは少なくともエージェントを要求する段階まで進んでいます。
 finding.log_mention.title = {file} に insightjs の記録があります
@@ -439,6 +471,17 @@ finding.launcher_running.title = NIKKE ランチャーが現在実行中です
 finding.launcher_running.detail = 今すぐランチャーを閉じ (閉じない場合はプロセスを終了します)、ネットワークから切断してください。実行中は、攻撃者がこのコンピューターにコマンドを送れます。
 finding.launcher_running_clean.title = NIKKE ランチャーが実行中です
 finding.launcher_running_clean.detail = ランチャーは現在実行中ですが、このスキャンにはエージェントを示すものはありませんでした。参考情報として表示しています。
+# The launcher file of the December check.
+finding.file_fine.title = redirecturl.ini は正常です
+finding.file_fine.detail = ファイルがあり、www.nikkelauncher.com を含む行もあります。変更しないでください。
+finding.file_missing.title = redirecturl.ini がありません
+finding.file_empty.title = redirecturl.ini が空です
+finding.file_changed.title = redirecturl.ini に必要な行がありません
+finding.file_bad.detail = ランチャーを開かないでください。公式サイトから再インストールし、もう一度スキャンしてください。
+finding.file_unreadable.title = redirecturl.ini を読み取れませんでした
+finding.file_unreadable.detail = このプログラムはファイルを読み取れませんでした。自分でファイルを確認するまで、ランチャーを開かないでください。
+finding.no_launcher.title = このフォルダーにはランチャーのプログラムがありません
+finding.no_launcher.detail = このフォルダーにはランチャーのログがありますが、nikke_launcher.exe がありません。ここには開くランチャーがないため、ファイルは確認していません。
 finding.dll_loaded.title = 永続化の DLL が現在読み込まれています
 finding.dll_loaded.detail = これらのプログラムに、マルウェアの platform_experience_helper.dll が読み込まれています。プログラムが終了するまで、Windows はこのファイルをロックします。また、HKCU のキーが残っている間は、Chrome が次回の起動時に再び読み込みます。レジストリ キーを削除し、Windows を再起動してから、DLL のフォルダーを削除してください。
 
@@ -503,7 +546,7 @@ ui.notice.save_failed_plain = レポートを保存できませんでした。
 ui.notice.open_failed = 開けませんでした: {error}
 ui.notice.open_failed_plain = 開けませんでした。
 # Start screen. The helper's speech bubble comes first.
-ui.home.hint = こんにちは、MotherSphere です。まずは「このコンピューターをスキャン」から始めてください。このツールはファイルを読み取るだけで、何も削除せず、ネットワーク経由で何も送信しません。
+ui.home.hint = こんにちは、MotherSphere です。11 月か 12 月を選び、「このコンピューターをスキャン」から始めてください。このツールはファイルを読み取るだけで、何も削除せず、ネットワーク経由で何も送信しません。
 ui.home.title = まだスキャンしていません
 ui.home.computer = コンピューターのスキャン
 ui.home.quick_windows = ランチャーがレジストリに記録しているインストール パス、ユーザー プロファイル、ランチャー データ、各ローカル ドライブの 5 階層までのすべてのフォルダーを読み取ります。通常は数秒で終わります。
@@ -513,7 +556,7 @@ ui.home.full = フル スキャンでは、5 階層より深い場所にあっ�
 ui.home.folder = フォルダーのスキャン
 ui.home.folder_text = 1 つのフォルダーとその下にあるすべてのもの (中にある Wine プレフィックスを含む) をスキャンします。
 ui.home.drop = このウィンドウにフォルダーをドロップすることもできます。
-ui.home.no_dialog = フォルダーを選ぶダイアログが開かない場合は、ターミナルで nikke-check --cli <folder> を実行してください。
+ui.home.no_dialog = フォルダーを選ぶダイアログが開かない場合は、ターミナルで nikke-check {cli} <folder> を実行してください。
 # Scan screen.
 ui.scan.title = {target} をスキャンしています
 ui.scan.elapsed = 経過時間
@@ -529,7 +572,7 @@ ui.tile.folders = フォルダー
 ui.tile.locations = 見つかった場所
 ui.tile.findings = これまでの検出結果
 ui.failed.windows = 内部エラーのため、スキャンが停止しました。もう一度試すか、このプログラムがあるフォルダーから PowerShell で {command} を実行して、レポートを表示してください。
-ui.failed.other = 内部エラーのため、スキャンが停止しました。もう一度試すか、nikke-check --cli を実行して、ターミナルにレポートを表示してください。
+ui.failed.other = 内部エラーのため、スキャンが停止しました。もう一度試すか、nikke-check {cli} を実行して、ターミナルにレポートを表示してください。
 # Result screen.
 ui.happened.payload_build = ペイロードのビルド
 ui.happened.agent_runs = ログに記録されたエージェントの実行
@@ -538,6 +581,7 @@ ui.todo.note = これらの手順は、このスキャンで見つかったも�
 # Shown when the window is closed before the What to do tab was opened, on an Infected or Exposed result.
 ui.close.title = まだ手順を確認していません
 ui.close.text = 「対処方法」の手順に、削除が必要なものと変更が必要なパスワードが書かれています。
+ui.close.text_december = 「対処方法」の手順に、ランチャーをもう一度開く前にすることが書かれています。
 ui.close.anyway = このまま閉じる
 ui.tile.critical = 重大
 ui.tile.warnings = 警告

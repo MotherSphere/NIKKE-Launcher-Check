@@ -3,7 +3,7 @@ name = "nikke-launcher-check"
 version = "0.6.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
-description = "Read-only check for traces of the November 2026 NIKKE PC launcher compromise"
+description = "Read-only checks for the November and December 2026 problems of the NIKKE PC launcher"
 publish = false
 
 [[bin]]

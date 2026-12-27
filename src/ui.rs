@@ -1,4 +1,5 @@
-//! The window (iced 0.14). Scans run on a worker thread and report through a
+//! The window (iced 0.14). The start screen has the November check on the left and the
+//! December check on the right. Scans run on a worker thread and report through a
 //! shared `Progress`, which the scanning screen reads on each frame. The result
 //! has three tabs: What happened, What to do and Details. The language menu at
 //! the bottom left redraws every text, the result included, without a new scan.
@@ -30,7 +31,7 @@ use crate::locate::{Progress, Stage};
 use crate::open::{self, Target};
 use crate::redact::Secrets;
 use crate::report::{self, thousands};
-use crate::scan::{self, Finding, FindingKind, Group, ScanResult, Severity, Verdict};
+use crate::scan::{self, Finding, FindingKind, Group, Incident, ScanResult, Severity, Verdict};
 
 pub fn run(folder: Option<PathBuf>, lang: Lang) -> iced::Result {
     iced::application(move || App::boot(folder.clone(), lang), App::update, App::view)
@@ -115,6 +116,8 @@ impl Tab {
 #[derive(Debug)]
 struct App {
     phase: Phase,
+    /// The check picked on the start screen. Every scan uses it.
+    incident: Incident,
     last: Option<Request>,
     copied: u32,
     copied_shown: Option<Clip>,
@@ -153,6 +156,7 @@ enum Clip {
 
 #[derive(Debug, Clone)]
 enum Message {
+    Incident(Incident),
     /// True for the full scan.
     ScanComputer(bool),
     PickFolder,
@@ -201,6 +205,7 @@ impl App {
         };
         let mut app = App {
             phase: Phase::Idle,
+            incident: Incident::default(),
             last: None,
             copied: 0,
             copied_shown: None,
@@ -254,7 +259,7 @@ impl App {
 
     /// An infected or exposed result whose steps were never shown.
     fn steps_unseen(&self) -> bool {
-        !self.todo_seen && matches!(&self.phase, Phase::Done(d) if matches!(d.result.verdict, Verdict::Infected | Verdict::Exposed))
+        !self.todo_seen && matches!(&self.phase, Phase::Done(d) if matches!(d.result.verdict, Verdict::Infected | Verdict::Exposed | Verdict::FileProblem))
     }
 
     fn start(&mut self, request: Request) -> Task<Message> {
@@ -266,10 +271,11 @@ impl App {
         self.notice = None;
         self.scan_id += 1;
         let id = self.scan_id;
+        let incident = self.incident;
         background(
             move || match request {
-                Request::Computer(full) => scan::scan_computer(full, &progress),
-                Request::Folder(p) => scan::scan_folders(&[p], &progress),
+                Request::Computer(full) => scan::scan_computer(incident, full, &progress),
+                Request::Folder(p) => scan::scan_folders(incident, &[p], &progress),
             },
             move |r| Message::Finished(id, r.map(Arc::new)),
         )
@@ -287,6 +293,10 @@ impl App {
     fn update(&mut self, message: Message) -> Task<Message> {
         match message {
             Message::ScanComputer(_) | Message::PickFolder | Message::ScanAgain | Message::Dropped(_) if self.busy() => {
+                Task::none()
+            }
+            Message::Incident(incident) => {
+                self.incident = incident;
                 Task::none()
             }
             Message::ScanComputer(full) => self.start(Request::Computer(full)),
@@ -416,10 +426,12 @@ impl App {
                 self.saving = true;
                 // "2026-11-03 23:05:42 UTC" gives the date of the file name.
                 let date = d.result.started.get(..10).unwrap_or("scan");
+                // The reports of both checks on one day get different names.
+                let check = if d.result.incident == Incident::December { "december-" } else { "" };
                 Task::perform(
                     rfd::AsyncFileDialog::new()
                         .set_title(tr(self.lang, "ui.dialog.save"))
-                        .set_file_name(format!("nikke-check-report-{date}.txt"))
+                        .set_file_name(format!("nikke-check-report-{check}{date}.txt"))
                         .add_filter(tr(self.lang, "ui.dialog.text_files"), &["txt"])
                         .save_file(),
                     |h| Message::SaveTo(h.map(|h| h.path().to_path_buf())),
@@ -479,7 +491,7 @@ impl App {
     fn view(&self) -> Element<'_, Message> {
         let body = match &self.phase {
             Phase::Idle => self.home(),
-            Phase::Scanning(scan) => scanning(scan, self.lang),
+            Phase::Scanning(scan) => scanning(scan, self.incident, self.lang),
             Phase::Done(d) => self.results(d),
             Phase::Failed => self.failed(),
         };
@@ -500,7 +512,7 @@ impl App {
         let dialog = container(
             column![
                 text(self.t("ui.close.title")).size(22).font(bold()).wrapping(text::Wrapping::WordOrGlyph),
-                text(self.t("ui.close.text")).wrapping(text::Wrapping::WordOrGlyph),
+                text(self.t(if self.incident == Incident::December { "ui.close.text_december" } else { "ui.close.text" })).wrapping(text::Wrapping::WordOrGlyph),
                 row![
                     action(self.t("ui.button.see_todo"), Some(Message::Tab(Tab::Todo)), true),
                     action(self.t("ui.close.anyway"), Some(Message::Exit), false),
@@ -523,7 +535,14 @@ impl App {
         let hero = card(
             row![
                 glyph(Glyph::Shield, 88.0),
-                column![text(self.t("ui.home.title")).size(26).font(bold()), text(self.t("report.about")).size(15)]
+                column![
+                    text(self.t("ui.home.title")).size(26).font(bold()),
+                    text(self.t(match self.incident {
+                        Incident::November => "report.about",
+                        Incident::December => "incident.december.about",
+                    }))
+                    .size(15)
+                ]
                     .spacing(8)
                     .width(Fill),
             ]
@@ -534,8 +553,8 @@ impl App {
 
         let mut folder = column![
             text(self.t("ui.home.folder")).size(20).font(bold()),
-            text(self.t("ui.home.folder_text")),
             action(self.t("ui.button.scan_folder"), idle.then_some(Message::PickFolder), false),
+            text(self.t("ui.home.folder_text")),
         ]
         .spacing(10);
         if drop_works() {
@@ -543,14 +562,15 @@ impl App {
         }
         // rfd needs an XDG portal file chooser or zenity, and returns nothing without them.
         if cfg!(all(unix, not(target_os = "macos"))) {
-            folder = folder.push(text(self.t("ui.home.no_dialog")).size(13).color(MUTED));
+            folder = folder.push(text(msg("ui.home.no_dialog").arg("cli", self.incident.cli()).render(self.lang)).size(13).color(MUTED));
         }
         let options = grid![
             card(
                 column![
                     text(self.t("ui.home.computer")).size(20).font(bold()),
-                    text(self.t(QUICK_SCAN)),
+                    // Above the text, so that the default window size shows it.
                     action(self.t("ui.button.scan_computer"), idle.then_some(Message::ScanComputer(false)), true),
+                    text(self.t(QUICK_SCAN)),
                     text(self.t("ui.home.full")).size(13).color(MUTED),
                     action(self.t("ui.button.full_scan"), idle.then_some(Message::ScanComputer(true)), false),
                 ]
@@ -563,16 +583,43 @@ impl App {
         .spacing(16)
         .height(Shrink);
 
-        column![helper(self.t("ui.home.hint")), hero, options].spacing(16).into()
+        let [left, right] = Incident::ALL.map(|i| self.incident_card(i));
+        let choice = grid![left, right].fluid(560).spacing(16).height(Shrink);
+        column![helper(self.t("ui.home.hint")), choice, hero, options].spacing(16).into()
+    }
+
+    /// One of the two checks of the start screen; the picked one has the accent border.
+    fn incident_card(&self, incident: Incident) -> Element<'static, Message> {
+        let picked = self.incident == incident;
+        let content = row![
+            glyph(if picked { Glyph::Active } else { Glyph::Pending }, 22.0),
+            column![text(incident.title(self.lang)).size(20).font(bold()), text(incident.subject(self.lang)).color(MUTED)].spacing(4).width(Fill),
+        ]
+        .spacing(14)
+        .align_y(Alignment::Center);
+        button(content)
+            .padding([16, 20])
+            .width(Fill)
+            .style(move |_, status| {
+                let hover = matches!(status, button::Status::Hovered | button::Status::Pressed);
+                button::Style {
+                    background: Some(Background::Color(if hover && !picked { LINE } else { CARD })),
+                    text_color: TEXT,
+                    border: border::rounded(10).color(if picked { ACCENT } else { LINE }).width(2),
+                    ..button::Style::default()
+                }
+            })
+            .on_press(Message::Incident(incident))
+            .into()
     }
 
     fn failed(&self) -> Element<'_, Message> {
         card(
             column![
                 text(if cfg!(windows) {
-                    msg("ui.failed.windows").arg("command", guide::powershell_cli("")).render(self.lang)
+                    msg("ui.failed.windows").arg("command", guide::powershell_cli(self.incident.cli())).render(self.lang)
                 } else {
-                    self.t("ui.failed.other").into()
+                    msg("ui.failed.other").arg("cli", self.incident.cli()).render(self.lang)
                 })
                 .color(CRITICAL_TEXT),
                 row![
@@ -625,8 +672,9 @@ impl App {
             row![
                 glyph(Glyph::Verdict(r.verdict), 96.0),
                 column![
+                    text(report::check_name(r.incident, self.lang)).size(14),
                     text(report::headline(r.verdict, self.lang)).size(30).font(bold()),
-                    text(report::summary(r.verdict, self.lang)).size(16),
+                    text(report::summary(r, self.lang)).size(16),
                 ]
                 .spacing(8)
                 .width(Fill),
@@ -639,7 +687,10 @@ impl App {
         .style(move |_| container::Style { border: border::rounded(12), ..filled(color) });
 
         // Right under the verdict, in its color: the steps are what to do next.
-        let see = msg("ui.button.see_todo_count").arg("n", d.steps.len().to_string()).render(self.lang);
+        let see = match d.steps.len() {
+            1 => self.t("ui.button.see_todo").to_string(),
+            n => msg("ui.button.see_todo_count").arg("n", n.to_string()).render(self.lang),
+        };
         let see = button(text(see).size(20).font(bold()).width(Fill).align_x(Alignment::Center).wrapping(text::Wrapping::WordOrGlyph))
             .padding([14, 24])
             .width(Fill)
@@ -795,16 +846,18 @@ impl App {
                 p = p.push(self.copy_button(Clip::Text(lines.join("\n")), self.t("common.copy_lines"), false));
             }
             p = p.push(text(self.t("hosts.note")).color(MUTED));
-            p = p.push(text(self.t("hosts.ip_note")).color(MUTED));
+            if r.incident == Incident::November {
+                p = p.push(text(self.t("hosts.ip_note")).color(MUTED));
+            }
             col = col.push(heading(self.t("ui.details.protection"))).push(card(p));
         }
 
         col = col.push(heading(self.t("ui.details.limits")));
-        for c in report::caveats(lang) {
+        for c in report::caveats(r.incident, lang) {
             col = col.push(bullet(c));
         }
         let mut places = Column::new().spacing(4);
-        for t in &r.targets {
+        for t in r.checked() {
             places = places.push(
                 text(format!("[{}] {}", t.kind.label(lang), t.path.display()))
                     .font(Font::MONOSPACE)
@@ -812,15 +865,16 @@ impl App {
                     .wrapping(text::Wrapping::WordOrGlyph),
             );
         }
+        let url = report::write_up(r.incident);
         col.push(
             row![
-                text(msg("report.write_up").arg("url", report::GIST_URL).render(lang))
+                text(msg("report.write_up").arg("url", url).render(lang))
                     .font(Font::MONOSPACE)
                     .size(13)
                     .width(Fill)
                     .wrapping(text::Wrapping::WordOrGlyph),
-                self.copy_button(Clip::Text(report::GIST_URL.into()), self.t("ui.button.copy_link"), false),
-                action(self.t("ui.button.open_link"), Some(Message::Open(Target::Link(report::GIST_URL.into()))), false),
+                self.copy_button(Clip::Text(url.into()), self.t("ui.button.copy_link"), false),
+                action(self.t("ui.button.open_link"), Some(Message::Open(Target::Link(url.into()))), false),
             ]
             .spacing(12)
             .align_y(Alignment::Center),
@@ -1017,7 +1071,7 @@ fn bottom_bar<'a>(lang: Lang) -> Element<'a, Message> {
         .into()
 }
 
-fn scanning(scan: &Scan, lang: Lang) -> Element<'_, Message> {
+fn scanning(scan: &Scan, incident: Incident, lang: Lang) -> Element<'_, Message> {
     let t = |key| tr(lang, key);
     let p = &*scan.progress;
     let stage = p.stage();
@@ -1036,12 +1090,15 @@ fn scanning(scan: &Scan, lang: Lang) -> Element<'_, Message> {
     };
     let of = || msg("ui.scan.progress").arg("done", done.to_string()).arg("total", total.to_string()).render(lang);
     // The order run() uses: discovery, running programs, each location, hosts file.
-    let steps = [
+    let mut steps = vec![
         (Stage::Searching, t("ui.scan.searching").to_string(), None),
         (Stage::Programs, t("ui.scan.programs").to_string(), None),
         (Stage::Locations, checking, (stage >= Stage::Locations).then(of)),
         (Stage::Hosts, t("ui.scan.hosts").to_string(), None),
     ];
+    if incident == Incident::December {
+        steps.retain(|(step, ..)| *step != Stage::Programs);
+    }
     let mut list = Column::new().spacing(14);
     for (step, label, detail) in steps {
         let (state, color) = match step.cmp(&stage) {
@@ -1095,6 +1152,7 @@ fn scanning(scan: &Scan, lang: Lang) -> Element<'_, Message> {
     };
     let content = column![
         ring,
+        text(report::check_name(incident, lang)).color(MUTED).width(Fill).align_x(Alignment::Center),
         text(msg("ui.scan.title").arg("target", target).render(lang))
             .size(22)
             .font(bold())
@@ -1234,9 +1292,9 @@ const NEUTRAL: Color = Color::from_rgb8(0x7a, 0x7f, 0x88); // 3.8:1
 
 fn verdict_color(verdict: Verdict) -> Color {
     match verdict {
-        Verdict::Infected => INFECTED,
+        Verdict::Infected | Verdict::FileProblem => INFECTED,
         Verdict::Exposed => EXPOSED,
-        Verdict::NoTraces => NO_TRACES,
+        Verdict::NoTraces | Verdict::FileOk => NO_TRACES,
         Verdict::NotFound => NOT_FOUND,
     }
 }
@@ -1323,7 +1381,7 @@ impl canvas::Program<Message> for Glyph {
                 frame.fill(&shield, Color::WHITE);
                 let mark = pen(verdict_color(verdict), 0.09);
                 match verdict {
-                    Verdict::Infected => {
+                    Verdict::Infected | Verdict::FileProblem => {
                         frame.stroke(&path(&[(0.37, 0.34), (0.63, 0.60)], s, false), mark);
                         frame.stroke(&path(&[(0.63, 0.34), (0.37, 0.60)], s, false), mark);
                     }
@@ -1488,6 +1546,7 @@ mod tests {
             time: None,
         };
         let r = ScanResult {
+            incident: Incident::November,
             scope: "/x".into(),
             started: "2026-11-04 10:00:00 UTC".into(),
             verdict: Verdict::Infected,
@@ -1557,6 +1616,33 @@ mod tests {
         let _ = app.update(Message::Finished(0, Some(Arc::new(clean))));
         let _ = app.update(Message::CloseRequested);
         assert!(!app.close_warning);
+    }
+
+    #[test]
+    fn december_window() {
+        let fx = crate::scan::tests::Fixture::new("december-window");
+        fx.file("NIKKE/Launcher/nikke_launcher.exe", b"MZ");
+        fx.file("NIKKE/Launcher/intl_service/redirecturl.ini", b"");
+        let (mut app, _) = App::boot(None, Lang::En);
+        assert_eq!(app.incident, Incident::November);
+        let _ = app.update(Message::Incident(Incident::December));
+        let _ = app.view();
+        // A dropped folder gets the picked check.
+        let _ = app.update(Message::Dropped(fx.0.clone()));
+        let _ = app.view();
+        let result = fx.scan_for(app.incident);
+        let _ = app.update(Message::Finished(app.scan_id, Some(Arc::new(result))));
+        for tab in Tab::ALL {
+            app.tab = tab;
+            let _ = app.view();
+        }
+        assert!(app.report_text().unwrap().contains("DO NOT OPEN THE LAUNCHER YET"));
+        let _ = app.update(Message::CloseRequested);
+        assert!(app.close_warning);
+        let _ = app.view();
+        // The choice stays for the next scan.
+        let _ = app.update(Message::NewScan);
+        assert_eq!(app.incident, Incident::December);
     }
 
     fn d_result(app: &App) -> Arc<ScanResult> {
