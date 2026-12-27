@@ -26,7 +26,7 @@ On Windows, `.cargo/config.toml` links the C runtime statically (`-C target-feat
 cargo test
 ```
 
-The tests build small fake installs and prefixes in the system temp folder and delete them afterwards. The three tests that create symbolic links run only on Unix.
+The tests build small fake installs and prefixes in the system temp folder and delete them afterwards. The three tests that create symbolic links and the one with an unreadable file run only on Unix.
 
 ## CI
 

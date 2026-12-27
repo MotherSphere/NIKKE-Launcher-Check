@@ -61,6 +61,32 @@ No NIKKE install or launcher data was found in the places this scan checked.
 2. Block the three domains in your hosts file and the IP addresses 89.127.233.127 and 89.126.250.172 in your firewall or router. See [Block the domains and the IP addresses](#block-the-domains-and-the-ip-addresses).
 3. Level Infinite confirmed a fix on November 4, 2026. If you have the launcher, delete its cache folder `tbs_cache` before you open it again, and keep the domains and the IP addresses blocked: it is still unknown how the attacker got write access to the CDN.
 
+For the December check, scan the folder with `nikke-check --cli --december <folder>`, or run `nikke-check --cli --december --full`. In the window, pick December 2026 first. Then block nikkelauncher[.]com instead of the domains and IP addresses above: see [Block nikkelauncher[.]com](#block-nikkelaunchercom).
+
+## Do not open the launcher yet
+
+The December 2026 check gives this verdict when the launcher's file `Launcher\intl_service\redirecturl.ini` is missing, empty, changed or could not be read.
+
+1. Keep the launcher closed. If it is open, close it, and make sure that `nikke_launcher.exe` and `tbs_browser.exe` are no longer running: in Task Manager on Windows, or with `pkill -f 'nikke_launcher(_google)?\.exe|tbs_browser\.exe'` on Linux and macOS. Other launchers can use a `tbs_browser.exe` too, and this command also closes theirs.
+2. Block nikkelauncher[.]com. See [Block nikkelauncher[.]com](#block-nikkelaunchercom).
+3. If the tool could not read the file, open it in a text editor such as Notepad. If you see a line with `www.nikkelauncher.com`, the file is fine: close it without changing anything.
+4. If the file is missing, empty or changed, reinstall the launcher from the official NIKKE site. Do not edit the file, and do not accept a copy of it from anyone.
+5. After a reinstall, scan again before you open the launcher. We have not tested on Windows whether a reinstall puts the file back.
+
+If the launcher opens on a blank window, close it right away, without waiting, clicking or typing, and run the December check. A blank window can have other causes, and it does not mean that the computer is infected.
+
+## Block nikkelauncher[.]com
+
+Add these lines to the hosts file. [Block the domains and the IP addresses](#block-the-domains-and-the-ip-addresses) explains how to edit it on each system.
+
+```
+0.0.0.0 nikkelauncher.com
+0.0.0.0 www.nikkelauncher.com
+0.0.0.0 cache.nikkelauncher.com
+```
+
+In a test on Linux with Wine, the launcher's login page still opened normally with these lines. To undo the block, delete them.
+
 ## Delete the launcher cache
 
 `tbs_cache` is the cache of the launcher's built-in browser. It sits in the launcher data folder, `nikke_launcher` (`nikke_launcher_hmt` for the HMT launcher, `nikke_launcher_google` for the Google Play Games build). The report lists every launcher data folder it found under `Locations checked`, tagged `[Launcher data]`, with its full path.

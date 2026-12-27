@@ -47,7 +47,7 @@ Open `SHA256SUMS.txt` in Notepad and compare the `Hash` value with the line for 
 gh attestation verify nikke-check-linux-x86_64 --repo MotherSphere/NIKKE-Launcher-Check
 ```
 
-Use the name of your file. The command must print `Verification succeeded!`. Releases before the first signed one have no attestation.
+Use the name of your file. The command must print `Verification succeeded!`. Version 0.6.0 and earlier have no attestation.
 
 ## First start
 
@@ -144,7 +144,9 @@ The window draws Japanese, Korean, Chinese and Thai with the fonts installed on 
 
 ### Start screen
 
-The start screen describes the incident in a few lines and has two parts, "Computer scan" and "Folder scan".
+The start screen has the two checks side by side: "November 2026" on the left, for the malware in the launcher, and "December 2026" on the right, for the nikkelauncher[.]com domain. Click one to pick it. November is picked at start. The text under them describes the picked check, and every scan uses it until you pick the other one. [What it checks](checks.md) lists what each check reads.
+
+Below are two parts, "Computer scan" and "Folder scan".
 
 - "Scan this computer" runs the quick scan of the places listed in [Where it looks](locations.md): the install paths the launcher records, the usual Wine prefix folders, and every folder up to 5 levels deep. It usually takes seconds.
 - "Full scan" opens every folder on every local drive. Use it when the quick scan finds no install and you do not know where NIKKE is. It can take a long time on large drives. After a quick scan that finds no proof of the agent, "What to do" offers the same button.
@@ -163,7 +165,7 @@ On Linux the folder dialog goes through the XDG desktop portal. It needs a porta
 While a scan runs, the window shows:
 
 - the elapsed time
-- the steps, in the order they run: "Looking for NIKKE installs and Wine prefixes", "Checking running programs", "Checking N locations" with the number done so far, and "Checking the hosts file"
+- the steps, in the order they run: "Looking for NIKKE installs and Wine prefixes", "Checking running programs" (November only), "Checking N locations" with the number done so far, and "Checking the hosts file"
 - counters for the items scanned, the folders, the locations found and the findings so far (critical and warning findings)
 - the folder being read
 
@@ -173,9 +175,11 @@ While a scan runs, the window shows:
 
 Above the result are "Copy report", "Save report...", the "Hide my info" switch, "Scan again" (the same scan once more) and "New scan" (back to the start screen). The result itself has three tabs. It opens on "What happened", or on "What to do" when the launcher is running and the scan found a sign of the agent, or when a program has the malware's DLL loaded. The "What to do" tab shows the number of steps, such as "What to do (7)".
 
-If the result is Infected or Exposed and the "What to do" tab was never opened, closing the window first shows "You have not looked at the steps yet". "See what to do" opens the tab, and "Close anyway" closes the window.
+If the result is Infected, Exposed or "Do not open the launcher yet" and the "What to do" tab was never opened, closing the window first shows "You have not looked at the steps yet". "See what to do" opens the tab, and "Close anyway" closes the window.
 
 #### What happened
+
+This part and the next one describe the November check. [The December result](#the-december-result) is shorter.
 
 The verdict and its summary come first. Right under them, a wide button in the color of the verdict, such as "See what to do (7 steps)", opens the next tab. Then come four answers, each with a colored reply and the reasons behind it:
 
@@ -212,18 +216,24 @@ The steps that match what the scan found, numbered in the order to do them. Each
 - "Protection": whether the hosts file blocks each domain, with "Copy these lines" for the ones that are not blocked.
 - "Limits of this check", the write-up link ("Copy link" and "Open link"), the locations checked and the scan statistics.
 
-If the scan stops with an internal error, the window says so and offers "Scan again". If the error comes back, run `nikke-check --cli` in a terminal to get the report as text (on Windows, see [Windows console](#windows-console)).
+If the scan stops with an internal error, the window says so and offers "Scan again". If the error comes back, run `nikke-check --cli` (`nikke-check --cli --december` for the December check) in a terminal to get the report as text (on Windows, see [Windows console](#windows-console)).
+
+#### The December result
+
+The verdict is "The file is fine", "Do not open the launcher yet" or "NIKKE not found". Two answers follow: "Is the launcher's file in place?", with the state and the path of the file in each launcher found, and "Is the domain blocked on this computer?", with each domain in the hosts file.
+
+"What to do" has the steps that apply: keep the launcher closed, block the domain, check by hand a file the tool could not read, reinstall the launcher, and scan again. When the file is fine, it has the domain to block, if your hosts file does not block it yet, the full scan after a quick one, and what to do if the launcher opens on a blank window. In Details, the file has its own group, "The launcher's file".
 
 ## The report
 
 "Copy report", "Save report..." and `--cli` give the same text report, in the language of the window or of `--lang`. The headings below are the English ones. Its parts, in order:
 
-1. The tool name and version, `Scan of:` (what was scanned) and `Started:` (the start time in UTC).
+1. The tool name and version, the check that ran (such as `November 2026 - Malware in the launcher`), `Scan of:` (what was scanned) and `Started:` (the start time in UTC).
 2. `VERDICT:` and the summary of the verdict.
-3. `WHAT HAPPENED`: the four answers with their reasons, the agent runs and the payload builds.
+3. `WHAT HAPPENED`: the answers with their reasons, the agent runs and the payload builds.
 4. `WHAT TO DO`: the numbered steps, with the paths, registry keys and commands the window shows, and an `Open:` line for each folder to open.
 5. `DETAILS`: `Locations checked:` with each location tagged `[NIKKE install]`, `[Launcher data]`, `[Wine prefix]`, `[User profile]` or `[Launcher's login browser profile]`, the data the malware could reach, and the findings in the same groups as the window. Each finding is tagged `[CRITICAL]`, `[WARNING]` or `[INFO]` and can have `Path:`, `Open:`, `Time:` and `Registry key:` lines and evidence lines that start with `|`.
-6. `PROTECTION`: which domains the hosts file blocks, the lines to add for the others, and the two IP addresses.
+6. `PROTECTION`: which domains the hosts file blocks, the lines to add for the others, and for November the two IP addresses.
 7. `LIMITS OF THIS CHECK` and the link to the write-up.
 8. `Scan stats:`: entries visited, folders, permission errors, network drives skipped and the time taken. When the entry limit was reached, this line says that some folders were not visited.
 
@@ -231,7 +241,7 @@ Save the report before you clean anything, because deleting `tbs_cache` also del
 
 ### Save and share the report
 
-"Save report..." opens a save dialog with the name `nikke-check-report-<date>.txt`. That file is the only one the tool writes, and only where you choose. "Copy report" puts the same text on the clipboard.
+"Save report..." opens a save dialog with the name `nikke-check-report-<date>.txt`, or `nikke-check-report-december-<date>.txt` for the December check. That file is the only one the tool writes, and only where you choose. "Copy report" puts the same text on the clipboard.
 
 The report holds paths on your computer, which often include your user name, and an Infected report can quote the computer name and the agent ID the agent logged. Turn on "Hide my info" before you copy or save a report you plan to share, or add `--redact` on the command line. It replaces, in the report only:
 
@@ -252,6 +262,8 @@ nikke-check --cli --full     Full scan: open every folder on every local drive
 nikke-check --cli PATH...    Scan only these folders, in full, and print a report
 nikke-check --cli --redact   Replace the computer name, user names, agent IDs
                              and home folder in the report (any --cli form)
+nikke-check --cli --december Check for the December 2026 problem instead
+                             (any --cli form)
 nikke-check --help           Show this help
 
 Language:
@@ -267,24 +279,25 @@ nikke-check --cli                          # quick scan of this computer
 nikke-check --cli --full                   # open every folder on every local drive
 nikke-check --cli /mnt/Games/NIKKE ~/.wine # scan only these folders
 nikke-check --cli --redact > report.txt    # scan this computer, save a report to share
+nikke-check --cli --december               # the December check of this computer
 nikke-check /mnt/Games/NIKKE               # open the window and scan this folder
 nikke-check --lang ja                      # open the window in Japanese
 nikke-check --cli --lang de > bericht.txt  # report in German
 ```
 
-`--redact` and `--full` go after `--cli`, before or after the folders. A folder scan always opens every folder, so `--full` changes nothing there.
+`--redact`, `--full` and `--december` go after `--cli`, before or after the folders. A folder scan always opens every folder, so `--full` changes nothing there.
 
 The report goes to standard output. On Linux and macOS, `nikke-check --cli > nikke-report.txt` saves it to a file.
 
 Exit codes with `--cli`:
 
-| Code | Meaning |
-|---|---|
-| 0 | No traces found |
-| 1 | Exposed (warnings only) |
-| 2 | Infected (critical traces) |
-| 3 | No NIKKE install or launcher data found |
-| 4 | Invalid arguments: an unknown option, an unknown or missing `--lang` code, or with `--cli` a path that is not a folder or a folder that cannot be read |
+| Code | Meaning | With `--december` |
+|---|---|---|
+| 0 | No traces found | The file is fine |
+| 1 | Exposed (warnings only) | Not used |
+| 2 | Infected (critical traces) | Do not open the launcher yet |
+| 3 | No NIKKE install or launcher data found | No NIKKE launcher found |
+| 4 | Invalid arguments: an unknown option, an unknown or missing `--lang` code, or with `--cli` a path that is not a folder or a folder that cannot be read | The same |
 
 An unknown option such as `--foo` also exits with code 4 without `--cli`, and so does `--lang` with an unknown code, which prints the valid codes. `nikke-check PATH` does not check the path before the window opens. If PATH is not a folder, the window opens and says "Only folders can be scanned. Drop the folder that holds the file." If the window cannot open, the program prints `Could not open the window:` with the reason and exits with code 1. On Windows, where there is no console to print to, an error box shows the reason and the PowerShell command that gives the report without the window (see [Windows console](#windows-console)).
 

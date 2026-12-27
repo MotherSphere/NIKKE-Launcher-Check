@@ -3,7 +3,12 @@
 [![Latest release](https://img.shields.io/github/v/release/MotherSphere/NIKKE-Launcher-Check)](https://github.com/MotherSphere/NIKKE-Launcher-Check/releases/latest)
 [![Build](https://github.com/MotherSphere/NIKKE-Launcher-Check/actions/workflows/build.yml/badge.svg)](https://github.com/MotherSphere/NIKKE-Launcher-Check/actions/workflows/build.yml)
 
-NIKKE Launcher Check (`nikke-check`) looks for the traces left by the November 2026 compromise of the NIKKE PC launcher: the script loaded from insightjs.com, the remote-access agent that script downloaded, and the DLL and registry key the agent adds on Windows so that Google Chrome loads it. It only reads files: it does not change, move or delete anything, and it makes no network connections. The only file it writes is a report you save yourself with "Save report...". It also checks whether your hosts file blocks the malicious domains, but it never edits that file.
+NIKKE Launcher Check (`nikke-check`) has two checks for the NIKKE PC launcher. You pick one on the start screen:
+
+- November 2026 looks for the traces left by the compromise of the launcher: the script loaded from insightjs.com, the remote-access agent that script downloaded, and the DLL and registry key the agent adds on Windows so that Google Chrome loads it.
+- December 2026 is about nikkelauncher[.]com, a domain the launcher connects to and that someone unknown registered on December 24, 2026. It checks that one file of the launcher, `Launcher\intl_service\redirecturl.ini`, is there and not empty, and whether your hosts file blocks the domain. The [guide](https://gist.github.com/MotherSphere/0639d6dcbf40e2f522710e5e6c12653f) has the background.
+
+It only reads files: it does not change, move or delete anything, and it makes no network connections. The only file it writes is a report you save yourself with "Save report...". It also checks whether your hosts file blocks the domains, but it never edits that file.
 
 It runs on Windows, on Linux (Proton, Steam Deck, Lutris, Heroic, Bottles, Faugus) and on macOS, where NIKKE runs through Wine-based tools such as CrossOver, Whisky and Wineskin. The window and the report come in 16 languages.
 
@@ -11,7 +16,7 @@ It runs on Windows, on Linux (Proton, Steam Deck, Lutris, Heroic, Bottles, Faugu
 > **Microsoft Defender can quarantine nikke-check as a trojan. This is a false positive.** Defender's cloud machine learning started flagging the program on its own with version 0.5.1, most likely because about 72,000 copies of new, unsigned files were downloaded within three days. nikke-check is the open-source code in this repository, and GitHub Actions builds every release file from it. We have asked the SignPath Foundation to sign the Windows release. Until then, [Antivirus warnings](#antivirus-warnings) explains how to check your file before you restore it or allow it.
 
 <p>
-  <img src="docs/images/home.png" width="49%" alt="The start screen, with the Scan this computer and Scan a folder... buttons">
+  <img src="docs/images/home.png" width="49%" alt="The start screen, with the November 2026 and December 2026 checks side by side, and the Scan this computer and Scan a folder... buttons">
   <img src="docs/images/result.png" width="49%" alt="The What happened tab of an Infected result, with the verdict and the four answers">
 </p>
 
@@ -81,9 +86,9 @@ xattr -d com.apple.quarantine nikke-check-macos-arm64
 
 ### In the window
 
-The window opens with three buttons. "Scan this computer" is a quick scan: the install paths the launcher records, the usual Wine prefix folders, and every folder up to 5 levels deep, usually in seconds. "Full scan" opens every folder on every local drive, for an install the quick scan misses. "Scan a folder..." scans one folder you pick, such as a game library on another drive.
+Pick November 2026 on the left or December 2026 on the right, then start one of three scans. "Scan this computer" is a quick scan: the install paths the launcher records, the usual Wine prefix folders, and every folder up to 5 levels deep, usually in seconds. "Full scan" opens every folder on every local drive, for an install the quick scan misses. "Scan a folder..." scans one folder you pick, such as a game library on another drive.
 
-The result has three tabs. "What happened" answers four questions: did the malware run, is anything still active, is there something to clean up, and are you protected for next time. "What to do" lists only the steps that match what the scan found, in order, with buttons that open the folder to clean, Task Manager or Registry Editor, or copy a path, a key or a command. The tool never deletes anything itself. "Details" has every finding, the files the agent could read, and the locations checked.
+The result has three tabs. "What happened" answers four questions for November: did the malware run, is anything still active, is there something to clean up, and are you protected for next time. For December it says whether the file is in place and whether the domain is blocked. "What to do" lists only the steps that match what the scan found, in order, with buttons that open the folder to clean, Task Manager or Registry Editor, or copy a path, a key or a command. The tool never deletes anything itself. "Details" has every finding, the files the agent could read, and the locations checked.
 
 "Save report..." writes the text report to a file you choose, and "Copy report" puts it on the clipboard. Turn on "Hide my info" before you share it: it replaces your computer name, user names, agent ID and home folder in the saved or copied report (`--redact` on the command line). [Using the tool](docs/usage.md) covers the window, the report and the `--cli` mode.
 
@@ -95,6 +100,8 @@ To switch, open the menu at the bottom left of the window. It shows the current 
 
 ## Verdicts
 
+The November check:
+
 | Verdict | Meaning |
 |---|---|
 | No traces found | No trace of the malicious script or the agent was found in the NIKKE files this scan located. |
@@ -102,9 +109,19 @@ To switch, open the menu at the bottom left of the window. It shows the current 
 | Infected | Critical traces were found: the agent was downloaded or ran, the launcher contacted analytics.insightjs.com, or the agent left persistence. Treat this computer as compromised. |
 | NIKKE not found | No NIKKE install or launcher data was found in the places this scan checked. |
 
+The December check:
+
+| Verdict | Meaning |
+|---|---|
+| The file is fine | `redirecturl.ini` is there, with the line it should have, in every NIKKE launcher this scan found. |
+| Do not open the launcher yet | In at least one launcher the file is missing, empty, changed or could not be read. |
+| NIKKE not found | No NIKKE launcher was found in the places this scan checked. |
+
 Finding nothing is not proof that the computer is clean. [What it checks](docs/checks.md) lists the traces behind each verdict, and [Using the tool](docs/usage.md#command-line) has the `--cli` exit codes.
 
 ## What to do
+
+If the December check says "Do not open the launcher yet", keep the launcher closed and follow the "What to do" tab, or [this list](docs/what-to-do.md#do-not-open-the-launcher-yet). The rest of this section is about the November check.
 
 If the result is Infected, start with these steps:
 
