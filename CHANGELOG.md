@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.0](https://github.com/MotherSphere/NIKKE-Launcher-Check/compare/v0.6.0...v0.7.0) (2026-12-27)
+
+
+### Features
+
+* add the December 2026 check next to the November one ([7a1f654](https://github.com/MotherSphere/NIKKE-Launcher-Check/commit/7a1f654b7ab388c30c54908fe724770a9e2ac857))
+
+
+### Documentation
+
+* describe the December 2026 check ([a9f67b5](https://github.com/MotherSphere/NIKKE-Launcher-Check/commit/a9f67b54d645d0570139f1856c1734f520b2f2cf))
+* describe the SignPath signing and how to verify the attestation ([93457e7](https://github.com/MotherSphere/NIKKE-Launcher-Check/commit/93457e7b0fd5e8f0a3f324ca8100d95e7eb6dd22))
+
 ## [0.6.0](https://github.com/MotherSphere/NIKKE-Launcher-Check/compare/v0.5.2...v0.6.0) (2026-11-07)
 
 
