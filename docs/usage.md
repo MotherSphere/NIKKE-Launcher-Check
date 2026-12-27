@@ -220,9 +220,9 @@ If the scan stops with an internal error, the window says so and offers "Scan ag
 
 #### The December result
 
-The verdict is "The file is fine", "Do not open the launcher yet" or "NIKKE not found". Two answers follow: "Is the launcher's file in place?", with the state and the path of the file in each launcher found, and "Is the domain blocked on this computer?", with each domain in the hosts file.
+The verdict is "The file is fine", "Update the launcher", "Do not open the launcher yet" or "NIKKE not found". "Is the launcher's file in place?" follows, with the state and the path of the file in each launcher found. When a launcher is not updated or its file is bad, "Is the domain blocked on this computer?" comes next, with each domain in the hosts file.
 
-"What to do" has the steps that apply: keep the launcher closed, block the domain, check by hand a file the tool could not read, reinstall the launcher, and scan again. When the file is fine, it has the domain to block, if your hosts file does not block it yet, the full scan after a quick one, and what to do if the launcher opens on a blank window. In Details, the file has its own group, "The launcher's file".
+"What to do" has the steps that apply: update the launcher, keep it closed, block the domain, check by hand a file the tool could not read, reinstall the launcher, and scan again. For a launcher that is not updated, it also has the full scan after a quick one, and what to do if the launcher opens on a blank window. When every launcher is updated, it only offers the full scan after a quick one, or says "Nothing to do." In Details, the file has its own group, "The launcher's file".
 
 ## The report
 
@@ -294,7 +294,7 @@ Exit codes with `--cli`:
 | Code | Meaning | With `--december` |
 |---|---|---|
 | 0 | No traces found | The file is fine |
-| 1 | Exposed (warnings only) | Not used |
+| 1 | Exposed (warnings only) | Update the launcher |
 | 2 | Infected (critical traces) | Do not open the launcher yet |
 | 3 | No NIKKE install or launcher data found | No NIKKE launcher found |
 | 4 | Invalid arguments: an unknown option, an unknown or missing `--lang` code, or with `--cli` a path that is not a folder or a folder that cannot be read | The same |

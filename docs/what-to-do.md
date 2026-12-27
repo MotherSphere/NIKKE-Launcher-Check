@@ -61,7 +61,14 @@ No NIKKE install or launcher data was found in the places this scan checked.
 2. Block the three domains in your hosts file and the IP addresses 89.127.233.127 and 89.126.250.172 in your firewall or router. See [Block the domains and the IP addresses](#block-the-domains-and-the-ip-addresses).
 3. Level Infinite confirmed a fix on November 4, 2026. If you have the launcher, delete its cache folder `tbs_cache` before you open it again, and keep the domains and the IP addresses blocked: it is still unknown how the attacker got write access to the CDN.
 
-For the December check, scan the folder with `nikke-check --cli --december <folder>`, or run `nikke-check --cli --december --full`. In the window, pick December 2026 first. Then block nikkelauncher[.]com instead of the domains and IP addresses above: see [Block nikkelauncher[.]com](#block-nikkelaunchercom).
+For the December check, scan the folder with `nikke-check --cli --december <folder>`, or run `nikke-check --cli --december --full`. In the window, pick December 2026 first. Steps 2 and 3 are only for the November check.
+
+## Update the launcher
+
+The December 2026 check gives this verdict when a launcher still uses nikkelauncher[.]com, which does not belong to NIKKE. Its file is fine, so you can open it.
+
+1. Close the launcher if it is running, then open it and let it install the update. Close it and scan again: the result should then be "The file is fine".
+2. If you cannot update now, block nikkelauncher[.]com. See [Block nikkelauncher[.]com](#block-nikkelaunchercom).
 
 ## Do not open the launcher yet
 
@@ -69,13 +76,15 @@ The December 2026 check gives this verdict when the launcher's file `Launcher\in
 
 1. Keep the launcher closed. If it is open, close it, and make sure that `nikke_launcher.exe` and `tbs_browser.exe` are no longer running: in Task Manager on Windows, or with `pkill -f 'nikke_launcher(_google)?\.exe|tbs_browser\.exe'` on Linux and macOS. Other launchers can use a `tbs_browser.exe` too, and this command also closes theirs.
 2. Block nikkelauncher[.]com. See [Block nikkelauncher[.]com](#block-nikkelaunchercom).
-3. If the tool could not read the file, open it in a text editor such as Notepad. If you see a line with `www.nikkelauncher.com`, the file is fine: close it without changing anything.
+3. If the tool could not read the file, open it in a text editor such as Notepad. Close it without changing anything. If you see a line with `nikke-global.com`, the file is fine. If you see `www.nikkelauncher.com` instead, the file is fine too, but the launcher needs the update: open it and let it update.
 4. If the file is missing, empty or changed, reinstall the launcher from the official NIKKE site. Do not edit the file, and do not accept a copy of it from anyone.
 5. After a reinstall, scan again before you open the launcher. We have not tested on Windows whether a reinstall puts the file back.
 
 If the launcher opens on a blank window, close it right away, without waiting, clicking or typing, and run the December check. A blank window can have other causes, and it does not mean that the computer is infected.
 
 ## Block nikkelauncher[.]com
+
+An updated launcher does not use this domain any more, so this is only for a launcher you cannot update yet or whose file is bad. If you added the lines earlier, you can leave them.
 
 Add these lines to the hosts file. [Block the domains and the IP addresses](#block-the-domains-and-the-ip-addresses) explains how to edit it on each system.
 

@@ -6,7 +6,7 @@
 NIKKE Launcher Check (`nikke-check`) has two checks for the NIKKE PC launcher. You pick one on the start screen:
 
 - November 2026 looks for the traces left by the compromise of the launcher: the script loaded from insightjs.com, the remote-access agent that script downloaded, and the DLL and registry key the agent adds on Windows so that Google Chrome loads it.
-- December 2026 is about nikkelauncher[.]com, a domain the launcher connects to and that someone unknown registered on December 24, 2026. It checks that one file of the launcher, `Launcher\intl_service\redirecturl.ini`, is there and not empty, and whether your hosts file blocks the domain. The [guide](https://gist.github.com/MotherSphere/0639d6dcbf40e2f522710e5e6c12653f) has the background.
+- December 2026 is about nikkelauncher[.]com, a domain the launcher connected to and that someone unknown registered on December 24, 2026. On December 27, NIKKE released a launcher update that uses its own domain, nikke-global.com, instead ([notice](https://x.com/NIKKE_en/status/2137114560146677878)). The check reads one file of the launcher, `Launcher\intl_service\redirecturl.ini`, and tells you if the launcher is not updated yet, or if the file is missing or empty. The [guide](https://gist.github.com/MotherSphere/0639d6dcbf40e2f522710e5e6c12653f) has the background.
 
 It only reads files: it does not change, move or delete anything, and it makes no network connections. The only file it writes is a report you save yourself with "Save report...". It also checks whether your hosts file blocks the domains, but it never edits that file.
 
@@ -88,7 +88,7 @@ xattr -d com.apple.quarantine nikke-check-macos-arm64
 
 Pick November 2026 on the left or December 2026 on the right, then start one of three scans. "Scan this computer" is a quick scan: the install paths the launcher records, the usual Wine prefix folders, and every folder up to 5 levels deep, usually in seconds. "Full scan" opens every folder on every local drive, for an install the quick scan misses. "Scan a folder..." scans one folder you pick, such as a game library on another drive.
 
-The result has three tabs. "What happened" answers four questions for November: did the malware run, is anything still active, is there something to clean up, and are you protected for next time. For December it says whether the file is in place and whether the domain is blocked. "What to do" lists only the steps that match what the scan found, in order, with buttons that open the folder to clean, Task Manager or Registry Editor, or copy a path, a key or a command. The tool never deletes anything itself. "Details" has every finding, the files the agent could read, and the locations checked.
+The result has three tabs. "What happened" answers four questions for November: did the malware run, is anything still active, is there something to clean up, and are you protected for next time. For December it says whether the file is in place and the launcher updated. "What to do" lists only the steps that match what the scan found, in order, with buttons that open the folder to clean, Task Manager or Registry Editor, or copy a path, a key or a command. The tool never deletes anything itself. "Details" has every finding, the files the agent could read, and the locations checked.
 
 "Save report..." writes the text report to a file you choose, and "Copy report" puts it on the clipboard. Turn on "Hide my info" before you share it: it replaces your computer name, user names, agent ID and home folder in the saved or copied report (`--redact` on the command line). [Using the tool](docs/usage.md) covers the window, the report and the `--cli` mode.
 
@@ -113,7 +113,8 @@ The December check:
 
 | Verdict | Meaning |
 |---|---|
-| The file is fine | `redirecturl.ini` is there, with the line it should have, in every NIKKE launcher this scan found. |
+| The file is fine | Every NIKKE launcher this scan found is updated: its `redirecturl.ini` names nikke-global.com. |
+| Update the launcher | At least one launcher still uses nikkelauncher[.]com. Its file is fine, and the official update replaces the domain. |
 | Do not open the launcher yet | In at least one launcher the file is missing, empty, changed or could not be read. |
 | NIKKE not found | No NIKKE launcher was found in the places this scan checked. |
 
